@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BorealStudio — Tactile Audio Tools for Atmospheric Sound Design</title>
-  <meta name="description" content="BorealStudio is an independent audio software studio founded by Yan Sinyavsky (Yan Siniauski). Free VST3 & AU effects for macOS and Windows: SLOAM and Velvet.">
-  <meta name="keywords" content="BorealStudio, BorealSound, Yan Sinyavsky, Yan Siniauski, Синявский Ян, SLOAM, Velvet, VST3, AU, free audio plugins, ambient DSP">
+  <title>BorealStudio — Atmospheric Audio Software</title>
+  <meta name="description" content="BorealStudio (BorealSound) is an independent audio software studio founded by Yan Sinyavsky (Yan Siniauski). Free VST3 & AU plugins: SLOAM and Velvet.">
+  <meta name="keywords" content="BorealStudio, BorealSound, Yan Sinyavsky, Yan Siniauski, Синявский Ян, SLOAM, Velvet, VST3, AU, free audio plugins">
   <link rel="canonical" href="https://borealsound.github.io/">
 
-  <!-- Schema.org Structured Data -->
+  <!-- Schema.org -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -27,19 +27,20 @@
 
   <style>
     :root {
-      --bg: #0A0A0A;
-      --panel: #121212;
-      --panel-hover: #171717;
-      --border: #222222;
-      --border-light: #363636;
-      --text: #EDEDED;
-      --muted: #737373;
-      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Space Grotesk", "Segoe UI", Roboto, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+      --bg: #07080B;
+      --surface: rgba(255, 255, 255, 0.03);
+      --surface-hover: rgba(255, 255, 255, 0.055);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(255, 255, 255, 0.2);
+      --text: #F5F7FA;
+      --muted: #8E95A5;
+      --ice: #7DD3FC;
+      --rose: #FB7185;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Monaco, monospace;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     html { scroll-behavior: smooth; }
 
     body {
@@ -49,571 +50,520 @@
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
-      background-size: 64px 64px;
-      background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      position: relative;
     }
 
-    /* Subtle analog noise texture */
-    .noise-overlay {
+    /* Ambient floating aurora glows */
+    .ambient-glow {
       position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
+      border-radius: 50%;
+      filter: blur(130px);
       pointer-events: none;
-      z-index: 50;
-      opacity: 0.035;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://w3.org id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      z-index: 0;
+      opacity: 0.22;
+      animation: driftGlow 16s ease-in-out infinite alternate;
+    }
+
+    .glow-1 {
+      width: 520px;
+      height: 520px;
+      background: radial-gradient(circle, #38BDF8 0%, transparent 70%);
+      top: -160px;
+      left: 12%;
+    }
+
+    .glow-2 {
+      width: 480px;
+      height: 480px;
+      background: radial-gradient(circle, #F43F5E 0%, transparent 70%);
+      top: 380px;
+      right: 8%;
+      animation-delay: -6s;
+    }
+
+    @keyframes driftGlow {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(35px, 25px) scale(1.08); }
+      100% { transform: translate(-25px, 40px) scale(0.95); }
     }
 
     .container {
-      max-width: 1120px;
+      max-width: 1040px;
       margin: 0 auto;
       padding: 0 24px;
+      position: relative;
+      z-index: 2;
     }
 
-    /* 1. Header */
+    /* Reveal animation on scroll */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Floating Glass Header */
     header {
       position: sticky;
-      top: 0;
+      top: 16px;
       z-index: 40;
-      border-bottom: 1px solid var(--border);
-      background: rgba(10, 10, 10, 0.88);
-      backdrop-filter: blur(12px);
+      padding: 0 16px;
     }
 
-    .header-inner {
-      height: 64px;
+    .nav-pill {
+      max-width: 1008px;
+      margin: 0 auto;
+      height: 56px;
+      padding: 0 22px;
+      border-radius: 999px;
+      background: rgba(13, 15, 22, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
     }
 
     .logo {
       display: inline-flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       text-decoration: none;
       color: var(--text);
       font-weight: 600;
-      font-size: 0.95rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
+      font-size: 0.92rem;
+      letter-spacing: 0.08em;
     }
 
-    .logo-square {
-      width: 8px;
-      height: 8px;
-      background: var(--text);
-      display: inline-block;
-      transition: transform 0.3s ease;
+    .logo-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--ice), var(--rose));
+      box-shadow: 0 0 12px rgba(125, 211, 252, 0.6);
+      transition: transform 0.4s ease;
     }
 
-    .logo:hover .logo-square { transform: rotate(45deg); }
+    .logo:hover .logo-dot { transform: scale(1.35); }
 
     nav {
       display: flex;
       align-items: center;
-      gap: 28px;
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
+      gap: 24px;
+      font-size: 0.84rem;
     }
 
     nav a {
       color: var(--muted);
       text-decoration: none;
-      transition: color 0.2s ease;
+      transition: color 0.25s ease;
     }
 
     nav a:hover { color: var(--text); }
 
-    /* 2. Hero */
+    /* Hero */
     .hero {
-      border-bottom: 1px solid var(--border);
-      padding: 110px 0 120px;
+      text-align: center;
+      padding: 110px 0 90px;
     }
 
-    .hero-tag {
+    .badge-pill {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: var(--surface);
       border: 1px solid var(--border);
-      background: var(--panel);
-      padding: 6px 14px;
-      margin-bottom: 32px;
       font-family: var(--font-mono);
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.16em;
+      font-size: 0.72rem;
       color: var(--muted);
+      margin-bottom: 28px;
     }
 
-    .hero-dot {
+    .live-pulse {
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: var(--text);
+      background: var(--ice);
+      box-shadow: 0 0 8px var(--ice);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
     }
 
     .hero h1 {
-      font-size: clamp(2.4rem, 6vw, 4.3rem);
-      font-weight: 600;
-      letter-spacing: -0.03em;
-      line-height: 1.05;
-      max-width: 780px;
-      margin-bottom: 26px;
+      font-size: clamp(2.5rem, 6vw, 4.4rem);
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.06;
+      max-width: 760px;
+      margin: 0 auto 22px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #A3ACBE 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .hero p {
       font-size: 1.08rem;
       color: var(--muted);
-      max-width: 560px;
-      margin-bottom: 42px;
+      max-width: 520px;
+      margin: 0 auto 38px;
     }
 
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 20px;
-    }
-
-    .btn-primary {
+    .hero-cta {
       display: inline-flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      padding: 14px 30px;
+      border-radius: 999px;
       background: var(--text);
-      color: var(--bg);
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
+      color: #07080B;
       font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      padding: 15px 28px;
+      font-size: 0.9rem;
       text-decoration: none;
-      transition: background 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 10px 30px rgba(255, 255, 255, 0.12);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
     }
 
-    .btn-primary:hover {
-      background: #ffffff;
-      transform: translateY(-1px);
+    .hero-cta:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 40px rgba(255, 255, 255, 0.22);
     }
 
-    .hero-meta {
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
-
-    /* Sections Shared */
-    .section {
-      border-bottom: 1px solid var(--border);
-      padding: 100px 0;
-    }
-
-    .section-head {
+    /* Animated Equalizer Wave Divider */
+    .eq-wave {
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 16px;
-      margin-bottom: 52px;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 32px;
+      margin-top: 56px;
+      opacity: 0.55;
     }
 
-    .eyebrow {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.18em;
-      color: var(--muted);
-      margin-bottom: 8px;
+    .eq-bar {
+      width: 3px;
+      height: 8px;
+      border-radius: 99px;
+      background: linear-gradient(180deg, var(--ice), var(--rose));
+      animation: eqAnim 1.4s ease-in-out infinite;
+    }
+
+    .eq-bar:nth-child(2) { animation-delay: 0.15s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.3s; }
+    .eq-bar:nth-child(4) { animation-delay: 0.45s; }
+    .eq-bar:nth-child(5) { animation-delay: 0.6s; }
+    .eq-bar:nth-child(6) { animation-delay: 0.35s; }
+    .eq-bar:nth-child(7) { animation-delay: 0.2s; }
+    .eq-bar:nth-child(8) { animation-delay: 0.5s; }
+    .eq-bar:nth-child(9) { animation-delay: 0.1s; }
+
+    @keyframes eqAnim {
+      0%, 100% { height: 6px; }
+      50% { height: 28px; }
+    }
+
+    /* Plugins Showcase */
+    .section {
+      padding: 80px 0;
     }
 
     .section-title {
-      font-size: clamp(1.8rem, 3.5vw, 2.3rem);
+      text-align: center;
+      font-size: clamp(1.7rem, 3vw, 2.2rem);
       font-weight: 600;
       letter-spacing: -0.02em;
+      margin-bottom: 10px;
     }
 
-    .tip {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
+    .section-sub {
+      text-align: center;
+      font-size: 0.92rem;
       color: var(--muted);
+      margin-bottom: 48px;
     }
 
-    /* 3. Plugins Grid */
     .plugins-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 32px;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 28px;
     }
 
     .plugin-card {
-      background: var(--panel);
+      border-radius: 24px;
+      background: var(--surface);
       border: 1px solid var(--border);
+      padding: 24px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transition: border-color 0.25s ease, background 0.25s ease;
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, background 0.35s ease, box-shadow 0.4s ease;
     }
 
     .plugin-card:hover {
-      border-color: var(--border-light);
-      background: var(--panel-hover);
+      transform: translateY(-6px);
+      background: var(--surface-hover);
+      border-color: var(--border-hover);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
     }
 
-    .mockup-stage {
-      border-bottom: 1px solid var(--border);
-      background: #0D0D0F;
-      padding: 28px;
+    /* Sleek Interactive Preview Box */
+    .preview-box {
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.06);
       user-select: none;
     }
 
-    .plugin-chassis {
-      border: 1px solid #26262B;
-      background: #111114;
-      padding: 20px;
-      border-radius: 3px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    .preview-sloam {
+      background: radial-gradient(circle at 50% 0%, #142230 0%, #0B0D12 85%);
     }
 
-    .chassis-top {
+    .preview-velvet {
+      background: radial-gradient(circle at 50% 0%, #2B101C 0%, #0E070A 85%);
+    }
+
+    .ui-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
     }
 
-    .chassis-name-sloam {
-      font-size: 0.85rem;
-      font-weight: 600;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-    }
-
-    .chassis-name-velvet {
+    .ui-name-sloam {
+      font-weight: 700;
       font-size: 0.9rem;
-      font-weight: 400;
-      letter-spacing: 0.26em;
+      letter-spacing: 0.2em;
+      color: #F0F9FF;
     }
 
-    .chassis-ver {
+    .ui-name-velvet {
+      font-weight: 400;
+      font-size: 0.95rem;
+      letter-spacing: 0.25em;
+      color: #FFE4EC;
+    }
+
+    .ui-tag {
       font-family: var(--font-mono);
-      font-size: 0.62rem;
-      color: var(--muted);
+      font-size: 0.65rem;
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    /* Knobs */
+    .knobs-row {
       display: flex;
       align-items: center;
-      gap: 6px;
+      justify-content: space-around;
+      gap: 12px;
+      padding: 8px 0;
     }
 
-    .pulse-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--text);
-      animation: pulse 2s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.25; }
-    }
-
-    .wave-svg {
-      width: 100%;
-      height: 36px;
-      display: block;
-      margin-bottom: 22px;
-      border: 1px solid #1E1E24;
-      background: #0B0B0D;
-    }
-
-    /* SLOAM Knobs */
-    .sloam-knobs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      align-items: end;
-      text-align: center;
-    }
-
-    .knob-col {
+    .knob-unit {
       display: flex;
       flex-direction: column;
       align-items: center;
+      gap: 8px;
     }
 
-    .knob-lg { width: 64px; height: 64px; }
-    .knob-md { width: 48px; height: 48px; }
-    .knob-sm { width: 42px; height: 42px; }
-    .knob-xl { width: 92px; height: 92px; }
-
-    .knob-interactive {
+    .knob-svg {
       cursor: ns-resize;
-      display: block;
+      transition: filter 0.25s ease;
     }
 
-    .knob-caption {
+    .knob-svg:hover {
+      filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.25));
+    }
+
+    .knob-label {
       font-family: var(--font-mono);
       font-size: 0.62rem;
       letter-spacing: 0.08em;
-      color: var(--muted);
-      margin-top: 8px;
+      color: rgba(255, 255, 255, 0.55);
     }
 
-    .frz-btn {
-      width: 48px;
-      height: 36px;
-      background: transparent;
-      border: 1px solid #33333A;
-      color: var(--text);
-      font-family: var(--font-mono);
-      font-size: 0.62rem;
-      letter-spacing: 0.1em;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .frz-btn:hover { border-color: var(--text); }
-    .frz-btn.active {
-      background: var(--text);
-      color: var(--bg);
-      border-color: var(--text);
-    }
-
-    /* Velvet Chassis Layout */
-    .velvet-layout {
-      display: grid;
-      grid-template-columns: 5fr 7fr;
-      gap: 16px;
-      align-items: center;
-      padding: 6px 0;
-    }
-
-    .velvet-left {
+    /* Card Text */
+    .card-top {
       display: flex;
-      flex-direction: column;
       align-items: center;
-      border-right: 1px solid #222226;
-      padding-right: 12px;
-    }
-
-    .velvet-right {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px 8px;
-      text-align: center;
-    }
-
-    /* Card Content */
-    .card-body { padding: 32px; }
-
-    .card-header {
-      display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
-      margin-bottom: 16px;
-    }
-
-    .card-sub {
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--muted);
-      display: block;
-      margin-bottom: 4px;
+      margin-bottom: 10px;
     }
 
     .card-title {
-      font-size: 1.5rem;
+      font-size: 1.45rem;
       font-weight: 600;
     }
 
-    .badge-free {
+    .pill-ice {
       font-family: var(--font-mono);
-      font-size: 0.7rem;
-      border: 1px solid var(--border);
-      padding: 4px 10px;
-      color: var(--text);
+      font-size: 0.68rem;
+      padding: 4px 11px;
+      border-radius: 999px;
+      color: var(--ice);
+      background: rgba(125, 211, 252, 0.1);
+      border: 1px solid rgba(125, 211, 252, 0.25);
+    }
+
+    .pill-rose {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      padding: 4px 11px;
+      border-radius: 999px;
+      color: var(--rose);
+      background: rgba(251, 113, 133, 0.1);
+      border: 1px solid rgba(251, 113, 133, 0.25);
     }
 
     .card-desc {
       font-size: 0.92rem;
       color: var(--muted);
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
 
-    .tags {
+    .chips {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
+      margin-bottom: 24px;
     }
 
-    .tag {
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      background: var(--bg);
+    .chip {
+      font-size: 0.75rem;
+      color: #CBD5E1;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .btn-card {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px 20px;
+      border-radius: 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .btn-card:hover {
+      transform: translateY(-2px);
+      opacity: 0.92;
+    }
+
+    .btn-ice {
+      background: var(--ice);
+      color: #07080B;
+    }
+
+    .btn-rose {
+      background: #E11D48;
+      color: #FFFFFF;
+    }
+
+    /* Simple 3-column Philosophy */
+    .phil-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+
+    .phil-card {
+      border-radius: 20px;
+      background: var(--surface);
       border: 1px solid var(--border);
-      padding: 5px 10px;
-      color: var(--text);
+      padding: 28px;
+      transition: border-color 0.3s ease, transform 0.3s ease;
     }
 
-    .card-footer {
-      padding: 18px 32px;
-      border-top: 1px solid var(--border);
-      background: rgba(10, 10, 10, 0.45);
+    .phil-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-3px);
+    }
+
+    .phil-card h3 {
+      font-size: 1.08rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .phil-card p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* Clean Founder Banner */
+    .founder-card {
+      border-radius: 24px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.015) 100%);
+      border: 1px solid var(--border);
+      padding: 36px 40px;
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
-      align-items: center;
-      gap: 12px;
+      gap: 24px;
     }
 
-    .formats {
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      color: var(--muted);
-    }
-
-    .card-link {
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text);
-      text-decoration: none;
-    }
-
-    .card-link:hover { text-decoration: underline; }
-
-    /* 4. Philosophy */
-    .philosophy-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      border: 1px solid var(--border);
-      background: var(--panel);
-    }
-
-    .phil-item {
-      padding: 40px 34px;
-      border-bottom: 1px solid var(--border);
-      border-right: 1px solid var(--border);
-    }
-
-    .phil-num {
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      color: var(--muted);
-      display: block;
-      margin-bottom: 22px;
-    }
-
-    .phil-item h3 {
-      font-size: 1.2rem;
-      font-weight: 600;
-      margin-bottom: 12px;
-    }
-
-    .phil-item p {
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-
-    /* 5. Founder */
-    .founder-section { padding: 100px 0; }
-
-    .founder-box {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      padding: 48px;
-      display: grid;
-      grid-template-columns: 1fr 2fr;
-      gap: 48px;
-      align-items: center;
-    }
-
-    .founder-name {
-      font-size: 1.8rem;
+    .founder-card h3 {
+      font-size: 1.35rem;
       font-weight: 600;
       margin-bottom: 6px;
     }
 
-    .founder-alt {
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
+    .founder-card p {
+      font-size: 0.92rem;
       color: var(--muted);
+      max-width: 580px;
     }
 
-    .founder-bio {
-      border-left: 1px solid var(--border);
-      padding-left: 48px;
-    }
-
-    .founder-bio p.lead {
-      font-size: 1.05rem;
-      margin-bottom: 18px;
-    }
-
-    .founder-bio p.sub {
-      font-size: 0.9rem;
-      color: var(--muted);
-      margin-bottom: 28px;
-    }
-
-    .founder-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 24px;
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-    }
-
-    .founder-links a {
+    .founder-btn {
+      padding: 12px 22px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hover);
       color: var(--text);
       text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: background 0.25s ease, color 0.25s ease;
     }
 
-    .founder-links a.secondary { color: var(--muted); }
-    .founder-links a:hover { text-decoration: underline; color: var(--text); }
+    .founder-btn:hover {
+      background: var(--text);
+      color: #07080B;
+    }
 
-    /* 6. Footer */
+    /* Footer */
     footer {
-      border-top: 1px solid var(--border);
-      background: var(--bg);
-      padding: 48px 0;
-    }
-
-    .footer-inner {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 24px;
-    }
-
-    .copy {
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      margin-bottom: 4px;
-    }
-
-    .credit {
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
+      padding: 48px 0 64px;
+      text-align: center;
       color: var(--muted);
+      font-size: 0.82rem;
     }
 
     .footer-links {
       display: flex;
-      flex-wrap: wrap;
+      justify-content: center;
       gap: 24px;
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
+      margin-bottom: 16px;
     }
 
     .footer-links a {
@@ -624,37 +574,26 @@
 
     .footer-links a:hover { color: var(--text); }
 
-    @media (max-width: 768px) {
-      nav { gap: 16px; font-size: 0.68rem; }
-      .hero { padding: 72px 0 80px; }
-      .section { padding: 72px 0; }
-      .founder-box {
-        grid-template-columns: 1fr;
-        padding: 32px 24px;
-        gap: 28px;
-      }
-      .founder-bio {
-        border-left: none;
-        border-top: 1px solid var(--border);
-        padding-left: 0;
-        padding-top: 28px;
-      }
-      .plugins-grid { grid-template-columns: 1fr; }
+    @media (max-width: 640px) {
+      .hero { padding: 80px 0 60px; }
+      nav { gap: 14px; font-size: 0.78rem; }
+      .founder-card { padding: 28px 24px; }
     }
   </style>
 </head>
 <body>
 
-  <div class="noise-overlay" aria-hidden="true"></div>
+  <!-- Soft Ambient Glows -->
+  <div class="ambient-glow glow-1" aria-hidden="true"></div>
+  <div class="ambient-glow glow-2" aria-hidden="true"></div>
 
-  <!-- 1. HEADER -->
+  <!-- Floating Glass Header -->
   <header>
-    <div class="container header-inner">
+    <div class="nav-pill">
       <a href="#" class="logo">
-        <span class="logo-square"></span>
+        <span class="logo-dot"></span>
         <span>BorealStudio</span>
       </a>
-
       <nav>
         <a href="#plugins">Plugins</a>
         <a href="#philosophy">Philosophy</a>
@@ -664,307 +603,227 @@
     </div>
   </header>
 
-  <main>
-    <!-- 2. HERO -->
-    <section class="hero">
-      <div class="container">
-        <div class="hero-tag">
-          <span class="hero-dot"></span>
-          <span>DSP Lab · VST3 / AU · Minsk</span>
-        </div>
+  <main class="container">
 
-        <h1>Tactile audio tools for atmospheric sound design.</h1>
+    <!-- Hero -->
+    <section class="hero reveal">
+      <div class="badge-pill">
+        <span class="live-pulse"></span>
+        <span>VST3 &amp; AU · macOS &amp; Windows</span>
+      </div>
 
-        <p>
-          We engineer focused, zero-clutter audio processors built around organic texture, physical inertia, and immediate musical character—free from bloated menus and visual noise.
-        </p>
+      <h1>Tactile audio tools for atmospheric sound.</h1>
 
-        <div class="hero-actions">
-          <a href="#plugins" class="btn-primary">Explore Plugins <span>↓</span></a>
-          <span class="hero-meta">02 Freeware Releases · macOS &amp; Windows</span>
-        </div>
+      <p>
+        Minimalist, zero-clutter effects built around physical tape inertia, organic pitch drift, and instant inspiration.
+      </p>
+
+      <a href="#plugins" class="hero-cta">
+        Explore Plugins
+        <span>↓</span>
+      </a>
+
+      <!-- Animated Soundwave Bars -->
+      <div class="eq-wave" aria-hidden="true">
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
       </div>
     </section>
 
-    <!-- 3. PLUGINS -->
-    <section id="plugins" class="section">
-      <div class="container">
-        <div class="section-head">
+    <!-- Plugins -->
+    <section id="plugins" class="section reveal">
+      <h2 class="section-title">Released Plugins</h2>
+      <p class="section-sub">Drag any knob inside the previews to feel the controls · Freeware</p>
+
+      <div class="plugins-grid">
+
+        <!-- SLOAM Card -->
+        <article class="plugin-card">
           <div>
-            <div class="eyebrow">01 / Catalog</div>
-            <h2 class="section-title">Released Instruments &amp; FX</h2>
-          </div>
-          <div class="tip">Tip: Drag knobs inside previews to test rotation</div>
-        </div>
+            <div class="preview-box preview-sloam">
+              <div class="ui-top">
+                <span class="ui-name-sloam">SLOAM</span>
+                <span class="ui-tag">FREE · VST3</span>
+              </div>
 
-        <div class="plugins-grid">
-
-          <!-- CARD 1: SLOAM -->
-          <article class="plugin-card">
-            <div>
-              <div class="mockup-stage">
-                <div class="plugin-chassis">
-                  <div class="chassis-top">
-                    <span class="chassis-name-sloam">SLOAM</span>
-                    <span class="chassis-ver">BOREALSTUDIO · V1.0</span>
-                  </div>
-
-                  <svg viewBox="0 0 360 36" class="wave-svg">
-                    <line x1="0" y1="18" x2="360" y2="18" stroke="#1E1E24" stroke-width="1"/>
-                    <path d="M0 18 Q 30 6, 60 18 T 120 18 T 180 18 T 240 18 T 300 18 T 360 18" fill="none" stroke="#EDEDED" stroke-width="1.3" opacity="0.8"/>
-                    <rect x="138" y="4" width="64" height="28" fill="#EDEDED" fill-opacity="0.06" stroke="#52525B" stroke-width="0.8" stroke-dasharray="2 2"/>
+              <div class="knobs-row">
+                <div class="knob-unit">
+                  <svg width="74" height="74" viewBox="0 0 80 80" class="knob-svg knob-interactive" data-angle="-35">
+                    <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="3"/>
+                    <path d="M 17 62 A 32 32 0 1 1 56 12" fill="none" stroke="#7DD3FC" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="40" cy="40" r="24" fill="#111620" stroke="rgba(125,211,252,0.25)" stroke-width="1"/>
+                    <line x1="40" y1="40" x2="40" y2="19" stroke="#F0F9FF" stroke-width="2.2" stroke-linecap="round" class="knob-needle"/>
                   </svg>
-
-                  <div class="sloam-knobs">
-                    <div class="knob-col">
-                      <svg viewBox="0 0 80 80" class="knob-lg knob-interactive" data-angle="-35">
-                        <circle cx="40" cy="40" r="32" fill="none" stroke="#26262B" stroke-width="2.5"/>
-                        <path d="M 17 62 A 32 32 0 1 1 56 12" fill="none" stroke="#EDEDED" stroke-width="2.5" stroke-linecap="round"/>
-                        <circle cx="40" cy="40" r="24" fill="#18181C" stroke="#2E2E35" stroke-width="1"/>
-                        <line x1="40" y1="40" x2="40" y2="19" stroke="#EDEDED" stroke-width="2" stroke-linecap="round" class="knob-needle"/>
-                      </svg>
-                      <span class="knob-caption">SPEED</span>
-                    </div>
-
-                    <div class="knob-col">
-                      <svg viewBox="0 0 64 64" class="knob-md knob-interactive" data-angle="20">
-                        <circle cx="32" cy="32" r="25" fill="none" stroke="#26262B" stroke-width="2"/>
-                        <path d="M 14 50 A 25 25 0 1 1 46 12" fill="none" stroke="#A3A3A3" stroke-width="2" stroke-linecap="round"/>
-                        <circle cx="32" cy="32" r="18" fill="#18181C" stroke="#2E2E35" stroke-width="1"/>
-                        <line x1="32" y1="32" x2="32" y2="17" stroke="#EDEDED" stroke-width="1.8" stroke-linecap="round" class="knob-needle"/>
-                      </svg>
-                      <span class="knob-caption">DRIFT</span>
-                    </div>
-
-                    <div class="knob-col">
-                      <svg viewBox="0 0 64 64" class="knob-md knob-interactive" data-angle="45">
-                        <circle cx="32" cy="32" r="25" fill="none" stroke="#26262B" stroke-width="2"/>
-                        <path d="M 14 50 A 25 25 0 1 1 52 20" fill="none" stroke="#A3A3A3" stroke-width="2" stroke-linecap="round"/>
-                        <circle cx="32" cy="32" r="18" fill="#18181C" stroke="#2E2E35" stroke-width="1"/>
-                        <line x1="32" y1="32" x2="32" y2="17" stroke="#EDEDED" stroke-width="1.8" stroke-linecap="round" class="knob-needle"/>
-                      </svg>
-                      <span class="knob-caption">TAIL</span>
-                    </div>
-
-                    <div class="knob-col">
-                      <button type="button" class="frz-btn" onclick="this.classList.toggle('active')">FRZ</button>
-                      <span class="knob-caption">FREEZE</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="card-body">
-                <div class="card-header">
-                  <div>
-                    <span class="card-sub">Freeze / Ambient Texture Processor</span>
-                    <h3 class="card-title">SLOAM</h3>
-                  </div>
-                  <span class="badge-free">FREEWARE</span>
+                  <span class="knob-label">SPEED</span>
                 </div>
 
-                <p class="card-desc">
-                  Real-time variable-speed buffer engine engineered to stretch, pitch-shift, and suspend melodies into dense ambient tails with physical tape inertia.
-                </p>
+                <div class="knob-unit">
+                  <svg width="54" height="54" viewBox="0 0 64 64" class="knob-svg knob-interactive" data-angle="20">
+                    <circle cx="32" cy="32" r="25" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2.5"/>
+                    <path d="M 14 50 A 25 25 0 1 1 46 12" fill="none" stroke="#7DD3FC" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="32" cy="32" r="18" fill="#111620" stroke="rgba(255,255,252,0.12)" stroke-width="1"/>
+                    <line x1="32" y1="32" x2="32" y2="17" stroke="#F0F9FF" stroke-width="2" stroke-linecap="round" class="knob-needle"/>
+                  </svg>
+                  <span class="knob-label">INERTIA</span>
+                </div>
 
-                <div class="tags">
-                  <span class="tag">Buffer Freeze</span>
-                  <span class="tag">Pitch Drift</span>
-                  <span class="tag">Low-Pass Tail</span>
+                <div class="knob-unit">
+                  <svg width="54" height="54" viewBox="0 0 64 64" class="knob-svg knob-interactive" data-angle="45">
+                    <circle cx="32" cy="32" r="25" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2.5"/>
+                    <path d="M 14 50 A 25 25 0 1 1 52 20" fill="none" stroke="#7DD3FC" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="32" cy="32" r="18" fill="#111620" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+                    <line x1="32" y1="32" x2="32" y2="17" stroke="#F0F9FF" stroke-width="2" stroke-linecap="round" class="knob-needle"/>
+                  </svg>
+                  <span class="knob-label">AIR</span>
                 </div>
               </div>
             </div>
 
-            <div class="card-footer">
-              <span class="formats">VST3 / AU · macOS &amp; Windows</span>
-              <a id="link-sloam" href="#" class="card-link">Download &amp; Specs →</a>
-            </div>
-          </article>
-
-          <!-- CARD 2: VELVET -->
-          <article class="plugin-card">
-            <div>
-              <div class="mockup-stage">
-                <div class="plugin-chassis">
-                  <div class="chassis-top">
-                    <span class="chassis-name-velvet">Velvet</span>
-                    <span class="chassis-ver">
-                      <span class="pulse-dot"></span>
-                      <span>TAPE ENGINE</span>
-                    </span>
-                  </div>
-
-                  <div class="velvet-layout">
-                    <div class="velvet-left">
-                      <svg viewBox="0 0 100 100" class="knob-xl knob-interactive" data-angle="-20">
-                        <circle cx="50" cy="50" r="40" fill="none" stroke="#26262B" stroke-width="3"/>
-                        <path d="M 21 78 A 40 40 0 1 1 68 15" fill="none" stroke="#EDEDED" stroke-width="3" stroke-linecap="round"/>
-                        <circle cx="50" cy="50" r="30" fill="#18181C" stroke="#2E2E35" stroke-width="1"/>
-                        <line x1="50" y1="50" x2="50" y2="24" stroke="#EDEDED" stroke-width="2.2" stroke-linecap="round" class="knob-needle"/>
-                      </svg>
-                      <span class="knob-caption" style="color:#EDEDED;">WEAR</span>
-                    </div>
-
-                    <div class="velvet-right">
-                      <div class="knob-col">
-                        <svg viewBox="0 0 56 56" class="knob-sm knob-interactive" data-angle="-30">
-                          <circle cx="28" cy="28" r="21" fill="none" stroke="#26262B" stroke-width="2"/>
-                          <path d="M 13 43 A 21 21 0 1 1 36 9" fill="none" stroke="#A3A3A3" stroke-width="2" stroke-linecap="round"/>
-                          <circle cx="28" cy="28" r="15" fill="#18181C" stroke="#2E2E35" stroke-width="1"/>
-                          <line x1="28" y1="28" x2="28" y2="15" stroke="#EDEDED" stroke-width="1.6" stroke-linecap="round" class="knob-needle"/>
-                        </svg>
-                        <span class="knob-caption">DRIFT</span>
-                      </div>
-
-                      <div class="knob-col">
-                        <svg viewBox="0 0 56 56" class="knob-sm knob-interactive" data-angle="40">
-                          <circle cx="28" cy="28" r="21" fill="none" stroke="#26262B" stroke-width="2"/>
-                          <path d="M 13 43 A 21 21 0 1 1 46 18" fill="none" stroke="#A3A3A3" stroke-width="2" stroke-linecap="round"/>
-                          <circle cx="28" cy="28" r="15" fill="#18181C" stroke="#2E2E35" stroke-width="1"/>
-                          <line x1="28" y1="28" x2="28" y2="15" stroke="#EDEDED" stroke-width="1.6" stroke-linecap="round" class="knob-needle"/>
-                        </svg>
-                        <span class="knob-caption">TONE</span>
-                      </div>
-
-                      <div class="knob-col">
-                        <svg viewBox="0 0 56 56" class="knob-sm knob-interactive" data-angle="-45">
-                          <circle cx="28" cy="28" r="21" fill="none" stroke="#26262B" stroke-width="2"/>
-                          <path d="M 13 43 A 21 21 0 0 1 28 7" fill="none" stroke="#A3A3A3" stroke-width="2" stroke-linecap="round"/>
-                          <circle cx="28" cy="28" r="15" fill="#18181C" stroke="#2E2E35" stroke-width="1"/>
-                          <line x1="28" y1="28" x2="28" y2="15" stroke="#EDEDED" stroke-width="1.6" stroke-linecap="round" class="knob-needle"/>
-                        </svg>
-                        <span class="knob-caption">NOISE</span>
-                      </div>
-
-                      <div class="knob-col">
-                        <svg viewBox="0 0 56 56" class="knob-sm knob-interactive" data-angle="90">
-                          <circle cx="28" cy="28" r="21" fill="none" stroke="#26262B" stroke-width="2"/>
-                          <path d="M 13 43 A 21 21 0 1 1 43 43" fill="none" stroke="#A3A3A3" stroke-width="2" stroke-linecap="round"/>
-                          <circle cx="28" cy="28" r="15" fill="#18181C" stroke="#2E2E35" stroke-width="1"/>
-                          <line x1="28" y1="28" x2="28" y2="15" stroke="#EDEDED" stroke-width="1.6" stroke-linecap="round" class="knob-needle"/>
-                        </svg>
-                        <span class="knob-caption">MIX</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="card-body">
-                <div class="card-header">
-                  <div>
-                    <span class="card-sub">Tape Degradation &amp; Saturation</span>
-                    <h3 class="card-title">Velvet</h3>
-                  </div>
-                  <span class="badge-free">FREEWARE</span>
-                </div>
-
-                <p class="card-desc">
-                  Stereo magnetic tape processor combining asymmetric tanh saturation, dual-LFO pitch instability, stochastic volume dropouts, and envelope-following hiss.
-                </p>
-
-                <div class="tags">
-                  <span class="tag">Wear Macro</span>
-                  <span class="tag">Wow &amp; Flutter</span>
-                  <span class="tag">Tape Dropouts</span>
-                  <span class="tag">Dynamic Hiss</span>
-                </div>
-              </div>
+            <div class="card-top">
+              <h3 class="card-title">SLOAM</h3>
+              <span class="pill-ice">VST3 · Win / Mac</span>
             </div>
 
-            <div class="card-footer">
-              <span class="formats">VST3 / AU · macOS &amp; Windows</span>
-              <a id="link-velvet" href="#" class="card-link">Download &amp; Specs →</a>
+            <p class="card-desc">
+              Real-time variable-speed buffer processor that stretches, pitch-shifts, and freezes melodies into deep ambient textures.
+            </p>
+
+            <div class="chips">
+              <span class="chip">Buffer Freeze</span>
+              <span class="chip">Tape Inertia</span>
+              <span class="chip">Low-Pass Tail</span>
             </div>
-          </article>
+          </div>
 
-        </div>
-      </div>
-    </section>
+          <a id="link-sloam" href="#" class="btn-card btn-ice">Download SLOAM →</a>
+        </article>
 
-    <!-- 4. PHILOSOPHY -->
-    <section id="philosophy" class="section">
-      <div class="container">
-        <div class="section-head">
+        <!-- Velvet Card -->
+        <article class="plugin-card">
           <div>
-            <div class="eyebrow">02 / Principles</div>
-            <h2 class="section-title">Studio Philosophy</h2>
-          </div>
-        </div>
+            <div class="preview-box preview-velvet">
+              <div class="ui-top">
+                <span class="ui-name-velvet">Velvet</span>
+                <span class="ui-tag">FREE · VST3 / AU</span>
+              </div>
 
-        <div class="philosophy-grid">
-          <div class="phil-item">
-            <span class="phil-num">[ 01 ]</span>
-            <h3>Zero Clutter</h3>
-            <p>
-              Every control earns its place on the panel. We strip away nested sub-menus and redundant meters so you can dial in a sound by ear in seconds.
-            </p>
-          </div>
+              <div class="knobs-row">
+                <div class="knob-unit">
+                  <svg width="74" height="74" viewBox="0 0 80 80" class="knob-svg knob-interactive" data-angle="-15">
+                    <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="3"/>
+                    <path d="M 17 62 A 32 32 0 1 1 60 16" fill="none" stroke="#FB7185" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="40" cy="40" r="24" fill="#1A0B12" stroke="rgba(251,113,133,0.3)" stroke-width="1"/>
+                    <line x1="40" y1="40" x2="40" y2="19" stroke="#FFE4EC" stroke-width="2.2" stroke-linecap="round" class="knob-needle"/>
+                  </svg>
+                  <span class="knob-label">WEAR</span>
+                </div>
 
-          <div class="phil-item">
-            <span class="phil-num">[ 02 ]</span>
-            <h3>Organic Character</h3>
-            <p>
-              Digital audio is too sterile by default. We model physical tape inertia, subtle pitch drift, and unpredictable dropouts that breathe life into static synths.
-            </p>
-          </div>
+                <div class="knob-unit">
+                  <svg width="54" height="54" viewBox="0 0 64 64" class="knob-svg knob-interactive" data-angle="-30">
+                    <circle cx="32" cy="32" r="25" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2.5"/>
+                    <path d="M 14 50 A 25 25 0 1 1 38 9" fill="none" stroke="#FB7185" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="32" cy="32" r="18" fill="#1A0B12" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+                    <line x1="32" y1="32" x2="32" y2="17" stroke="#FFE4EC" stroke-width="2" stroke-linecap="round" class="knob-needle"/>
+                  </svg>
+                  <span class="knob-label">DRIFT</span>
+                </div>
 
-          <div class="phil-item">
-            <span class="phil-num">[ 03 ]</span>
-            <h3>Lightweight DSP</h3>
-            <p>
-              Written in native C++ and JUCE with zero-allocation audio threads and smooth parameter interpolation—run dozens of instances without CPU spikes.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
+                <div class="knob-unit">
+                  <svg width="54" height="54" viewBox="0 0 64 64" class="knob-svg knob-interactive" data-angle="10">
+                    <circle cx="32" cy="32" r="25" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2.5"/>
+                    <path d="M 14 50 A 25 25 0 1 1 48 14" fill="none" stroke="#FB7185" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="32" cy="32" r="18" fill="#1A0B12" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+                    <line x1="32" y1="32" x2="32" y2="17" stroke="#FFE4EC" stroke-width="2" stroke-linecap="round" class="knob-needle"/>
+                  </svg>
+                  <span class="knob-label">NOISE</span>
+                </div>
+              </div>
+            </div>
 
-    <!-- 5. FOUNDER -->
-    <section id="founder" class="founder-section">
-      <div class="container">
-        <div class="founder-box">
-          <div>
-            <div class="eyebrow">03 / Founder</div>
-            <h2 class="founder-name">Yan Sinyavsky</h2>
-            <p class="founder-alt">Yan Siniauski · Синявский Ян</p>
-          </div>
+            <div class="card-top">
+              <h3 class="card-title">Velvet</h3>
+              <span class="pill-rose">VST3 / AU · Win / Mac</span>
+            </div>
 
-          <div class="founder-bio">
-            <p class="lead">
-              BorealStudio was founded by Minsk-based developer, entrepreneur, and ambient music producer <strong>Yan Sinyavsky (Yan Siniauski)</strong> at the intersection of C++ DSP engineering and atmospheric sound design.
+            <p class="card-desc">
+              Stereo analog tape degradation processor with warm saturation, wow &amp; flutter drift, stochastic dropouts, and dynamic hiss.
             </p>
-            <p class="sub">
-              Frustrated by overly complex, CPU-heavy effects that interrupt creative flow, Yan started building minimalist audio tools designed to inspire from the very first knob turn—bridging tactile hardware feel with modern digital production.
-            </p>
-            <div class="founder-links">
-              <a id="founder-site" href="#" target="_blank" rel="noopener">Personal Hub ↗</a>
-              <a id="founder-gh" href="#" target="_blank" rel="noopener" class="secondary">GitHub (@theyatree) ↗</a>
+
+            <div class="chips">
+              <span class="chip">Wear Macro</span>
+              <span class="chip">Wow &amp; Flutter</span>
+              <span class="chip">Tape Dropouts</span>
             </div>
           </div>
+
+          <a id="link-velvet" href="#" class="btn-card btn-rose">Download Velvet →</a>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- Philosophy -->
+    <section id="philosophy" class="section reveal">
+      <h2 class="section-title">Studio Philosophy</h2>
+      <p class="section-sub">Three simple rules behind every tool we build</p>
+
+      <div class="phil-row">
+        <div class="phil-card">
+          <h3>Zero Clutter</h3>
+          <p>Only the controls that actually shape the sound. Dial in inspiration in seconds without sub-menus.</p>
+        </div>
+
+        <div class="phil-card">
+          <h3>Organic Character</h3>
+          <p>Physical tape inertia, subtle pitch instability, and unpredictable warmth that bring static synths to life.</p>
+        </div>
+
+        <div class="phil-card">
+          <h3>Lightweight DSP</h3>
+          <p>Native C++ &amp; JUCE engine with zero-allocation audio threads—smooth performance in any project.</p>
         </div>
       </div>
     </section>
+
+    <!-- Founder -->
+    <section id="founder" class="section reveal">
+      <div class="founder-card">
+        <div>
+          <h3>Yan Sinyavsky (Yan Siniauski)</h3>
+          <p>
+            Founder &amp; developer of BorealStudio. Exploring the intersection of C++ audio engineering, tactile minimalism, and ambient music production.
+          </p>
+        </div>
+
+        <a id="founder-site" href="#" target="_blank" rel="noopener" class="founder-btn">
+          Personal Hub ↗
+        </a>
+      </div>
+    </section>
+
   </main>
 
-  <!-- 6. FOOTER -->
+  <!-- Footer -->
   <footer>
-    <div class="container footer-inner">
-      <div>
-        <p class="copy">© 2026 BorealStudio</p>
-        <p class="credit">Designed &amp; Engineered by Yan Sinyavsky</p>
-      </div>
-
+    <div class="container">
       <div class="footer-links">
         <a id="ft-gh" href="#" target="_blank" rel="noopener">GitHub</a>
         <a id="ft-itch" href="#" target="_blank" rel="noopener">Itch.io</a>
         <a href="mailto:yatreedev@gmail.com">yatreedev@gmail.com</a>
       </div>
+      <p>© 2026 BorealStudio · Designed &amp; Engineered by Yan Sinyavsky</p>
     </div>
   </footer>
 
-  <!-- Interactive Knob Rotation & Safe Link Hydration -->
   <script>
+    // 1. Safe Link Hydration
     const ghRoot = "https://github." + "com";
     const pagesRoot = "https://borealsound.github." + "io";
     const founderUrl = "https://theyatree.github." + "io/";
@@ -974,10 +833,21 @@
     document.getElementById("link-sloam").href = pagesRoot + "/SLOAM/";
     document.getElementById("link-velvet").href = pagesRoot + "/Velvet/";
     document.getElementById("founder-site").href = founderUrl;
-    document.getElementById("founder-gh").href = ghRoot + "/theyatree";
     document.getElementById("ft-gh").href = ghRoot + "/BorealSound";
     document.getElementById("ft-itch").href = itchUrl;
 
+    // 2. Smooth Scroll Reveal Observer
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+
+    // 3. Interactive Knob Rotation
     document.querySelectorAll(".knob-interactive").forEach((knob) => {
       let currentAngle = parseFloat(knob.dataset.angle || "0");
       const needle = knob.querySelector(".knob-needle");
@@ -1005,7 +875,7 @@
       knob.addEventListener("pointermove", (e) => {
         if (!isDragging) return;
         const deltaY = startY - e.clientY;
-        updateRotation(startAngle + deltaY * 1.5);
+        updateRotation(startAngle + deltaY * 1.6);
       });
 
       knob.addEventListener("pointerup", (e) => {
