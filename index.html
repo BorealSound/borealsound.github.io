@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,35 +7,6 @@
   <meta name="description" content="BorealStudio is an independent audio software studio founded by Yan Sinyavsky (Yan Siniauski). Free VST3 & AU effects for macOS and Windows: SLOAM and Velvet.">
   <meta name="keywords" content="BorealStudio, BorealSound, Yan Sinyavsky, Yan Siniauski, Синявский Ян, SLOAM, Velvet, VST3, AU, free audio plugins, ambient DSP">
   <link rel="canonical" href="https://borealsound.github.io/">
-
-  <!-- Fonts: Space Grotesk + JetBrains Mono -->
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
-
-  <!-- Tailwind CSS -->
-  <script src="https://tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            obsidian: '#0A0A0A',
-            graphite: '#121212',
-            graphiteHover: '#161616',
-            hairline: '#222222',
-            hairlineLight: '#333333',
-            ink: '#EDEDED',
-            slateMute: '#737373'
-          },
-          fontFamily: {
-            sans: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace']
-          }
-        }
-      }
-    }
-  </script>
 
   <!-- Schema.org Structured Data -->
   <script type="application/ld+json">
@@ -55,14 +26,36 @@
   </script>
 
   <style>
-    body {
-      background-color: #0A0A0A;
-      color: #EDEDED;
-      -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
+    :root {
+      --bg: #0A0A0A;
+      --panel: #121212;
+      --panel-hover: #171717;
+      --border: #222222;
+      --border-light: #363636;
+      --text: #EDEDED;
+      --muted: #737373;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Space Grotesk", "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
     }
 
-    /* Subtle analog film/DSP noise overlay */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      background-size: 64px 64px;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    }
+
+    /* Subtle analog noise texture */
     .noise-overlay {
       position: fixed;
       inset: 0;
@@ -70,299 +63,818 @@
       height: 100%;
       pointer-events: none;
       z-index: 50;
-      opacity: 0.032;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://w3.org id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://w3.org id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
 
-    /* Subtle modular grid background */
-    .bg-grid {
-      background-size: 64px 64px;
-      background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
     }
+
+    /* 1. Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      border-bottom: 1px solid var(--border);
+      background: rgba(10, 10, 10, 0.88);
+      backdrop-filter: blur(12px);
+    }
+
+    .header-inner {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.95rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .logo-square {
+      width: 8px;
+      height: 8px;
+      background: var(--text);
+      display: inline-block;
+      transition: transform 0.3s ease;
+    }
+
+    .logo:hover .logo-square { transform: rotate(45deg); }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    nav a:hover { color: var(--text); }
+
+    /* 2. Hero */
+    .hero {
+      border-bottom: 1px solid var(--border);
+      padding: 110px 0 120px;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      padding: 6px 14px;
+      margin-bottom: 32px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+    }
+
+    .hero-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text);
+    }
+
+    .hero h1 {
+      font-size: clamp(2.4rem, 6vw, 4.3rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      max-width: 780px;
+      margin-bottom: 26px;
+    }
+
+    .hero p {
+      font-size: 1.08rem;
+      color: var(--muted);
+      max-width: 560px;
+      margin-bottom: 42px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--text);
+      color: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      padding: 15px 28px;
+      text-decoration: none;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      background: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .hero-meta {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* Sections Shared */
+    .section {
+      border-bottom: 1px solid var(--border);
+      padding: 100px 0;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 52px;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .section-title {
+      font-size: clamp(1.8rem, 3.5vw, 2.3rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .tip {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    /* 3. Plugins Grid */
+    .plugins-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 32px;
+    }
+
+    .plugin-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .plugin-card:hover {
+      border-color: var(--border-light);
+      background: var(--panel-hover);
+    }
+
+    .mockup-stage {
+      border-bottom: 1px solid var(--border);
+      background: #0D0D0F;
+      padding: 28px;
+      user-select: none;
+    }
+
+    .plugin-chassis {
+      border: 1px solid #26262B;
+      background: #111114;
+      padding: 20px;
+      border-radius: 3px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    .chassis-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .chassis-name-sloam {
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+
+    .chassis-name-velvet {
+      font-size: 0.9rem;
+      font-weight: 400;
+      letter-spacing: 0.26em;
+    }
+
+    .chassis-ver {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    .wave-svg {
+      width: 100%;
+      height: 36px;
+      display: block;
+      margin-bottom: 22px;
+      border: 1px solid #1E1E24;
+      background: #0B0B0D;
+    }
+
+    /* SLOAM Knobs */
+    .sloam-knobs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      align-items: end;
+      text-align: center;
+    }
+
+    .knob-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .knob-lg { width: 64px; height: 64px; }
+    .knob-md { width: 48px; height: 48px; }
+    .knob-sm { width: 42px; height: 42px; }
+    .knob-xl { width: 92px; height: 92px; }
 
     .knob-interactive {
       cursor: ns-resize;
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-      transform-origin: center;
+      display: block;
     }
 
-    .card-lift {
-      transition: border-color 0.3s ease, background-color 0.3s ease, transform 0.3s ease;
+    .knob-caption {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-top: 8px;
     }
-    .card-lift:hover {
-      border-color: #383838;
-      background-color: #151515;
+
+    .frz-btn {
+      width: 48px;
+      height: 36px;
+      background: transparent;
+      border: 1px solid #33333A;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .frz-btn:hover { border-color: var(--text); }
+    .frz-btn.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    /* Velvet Chassis Layout */
+    .velvet-layout {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: 16px;
+      align-items: center;
+      padding: 6px 0;
+    }
+
+    .velvet-left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border-right: 1px solid #222226;
+      padding-right: 12px;
+    }
+
+    .velvet-right {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px 8px;
+      text-align: center;
+    }
+
+    /* Card Content */
+    .card-body { padding: 32px; }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card-sub {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .card-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    .badge-free {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      color: var(--text);
+    }
+
+    .card-desc {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      color: var(--text);
+    }
+
+    .card-footer {
+      padding: 18px 32px;
+      border-top: 1px solid var(--border);
+      background: rgba(10, 10, 10, 0.45);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .formats {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .card-link {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .card-link:hover { text-decoration: underline; }
+
+    /* 4. Philosophy */
+    .philosophy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      border: 1px solid var(--border);
+      background: var(--panel);
+    }
+
+    .phil-item {
+      padding: 40px 34px;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+    .phil-num {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 22px;
+    }
+
+    .phil-item h3 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .phil-item p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* 5. Founder */
+    .founder-section { padding: 100px 0; }
+
+    .founder-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 48px;
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .founder-name {
+      font-size: 1.8rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .founder-alt {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .founder-bio {
+      border-left: 1px solid var(--border);
+      padding-left: 48px;
+    }
+
+    .founder-bio p.lead {
+      font-size: 1.05rem;
+      margin-bottom: 18px;
+    }
+
+    .founder-bio p.sub {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+
+    .founder-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+    }
+
+    .founder-links a {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .founder-links a.secondary { color: var(--muted); }
+    .founder-links a:hover { text-decoration: underline; color: var(--text); }
+
+    /* 6. Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+      padding: 48px 0;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .copy {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      margin-bottom: 4px;
+    }
+
+    .credit {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+    }
+
+    .footer-links a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .footer-links a:hover { color: var(--text); }
+
+    @media (max-width: 768px) {
+      nav { gap: 16px; font-size: 0.68rem; }
+      .hero { padding: 72px 0 80px; }
+      .section { padding: 72px 0; }
+      .founder-box {
+        grid-template-columns: 1fr;
+        padding: 32px 24px;
+        gap: 28px;
+      }
+      .founder-bio {
+        border-left: none;
+        border-top: 1px solid var(--border);
+        padding-left: 0;
+        padding-top: 28px;
+      }
+      .plugins-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
-<body class="bg-obsidian text-ink font-sans bg-grid selection:bg-ink selection:text-obsidian">
+<body>
 
   <div class="noise-overlay" aria-hidden="true"></div>
 
   <!-- 1. HEADER -->
-  <header class="sticky top-0 z-40 border-b border-hairline bg-obsidian/85 backdrop-blur-md">
-    <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-      <a href="#" class="flex items-center gap-3 group">
-        <span class="w-2 h-2 bg-ink inline-block transition-transform duration-300 group-hover:rotate-45"></span>
-        <span class="text-base font-semibold tracking-[0.14em] uppercase text-ink">BorealStudio</span>
+  <header>
+    <div class="container header-inner">
+      <a href="#" class="logo">
+        <span class="logo-square"></span>
+        <span>BorealStudio</span>
       </a>
 
-      <nav class="flex items-center gap-6 sm:gap-9 text-xs font-mono uppercase tracking-wider text-slateMute">
-        <a href="#plugins" class="hover:text-ink transition-colors">Plugins</a>
-        <a href="#philosophy" class="hover:text-ink transition-colors">Philosophy</a>
-        <a href="#founder" class="hover:text-ink transition-colors">Founder</a>
-        <a id="nav-gh" href="#" target="_blank" rel="noopener" class="hover:text-ink transition-colors flex items-center gap-1">
-          GitHub <span aria-hidden="true">↗</span>
-        </a>
+      <nav>
+        <a href="#plugins">Plugins</a>
+        <a href="#philosophy">Philosophy</a>
+        <a href="#founder">Founder</a>
+        <a id="nav-gh" href="#" target="_blank" rel="noopener">GitHub ↗</a>
       </nav>
     </div>
   </header>
 
   <main>
-    <!-- 2. HERO SECTION -->
-    <section class="border-b border-hairline">
-      <div class="max-w-6xl mx-auto px-6 py-24 sm:py-36">
-        <div class="max-w-3xl">
-          <div class="inline-flex items-center gap-2.5 border border-hairline bg-graphite px-3.5 py-1.5 mb-8">
-            <span class="w-1.5 h-1.5 rounded-full bg-ink"></span>
-            <span class="font-mono text-[11px] uppercase tracking-[0.16em] text-slateMute">DSP Lab · VST3 / AU · Minsk</span>
-          </div>
+    <!-- 2. HERO -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-tag">
+          <span class="hero-dot"></span>
+          <span>DSP Lab · VST3 / AU · Minsk</span>
+        </div>
 
-          <h1 class="text-4xl sm:text-6xl lg:text-[68px] font-semibold tracking-[-0.03em] leading-[1.04] text-ink mb-7">
-            Tactile audio tools for atmospheric sound design.
-          </h1>
+        <h1>Tactile audio tools for atmospheric sound design.</h1>
 
-          <p class="text-base sm:text-lg text-slateMute max-w-xl leading-relaxed mb-11">
-            We engineer focused, zero-clutter audio processors built around organic texture, physical inertia, and immediate musical character—free from bloated menus and visual noise.
-          </p>
+        <p>
+          We engineer focused, zero-clutter audio processors built around organic texture, physical inertia, and immediate musical character—free from bloated menus and visual noise.
+        </p>
 
-          <div class="flex flex-wrap items-center gap-4">
-            <a href="#plugins" class="inline-flex items-center gap-3 bg-ink text-obsidian font-mono text-xs font-semibold uppercase tracking-widest px-7 py-4 hover:bg-white transition-colors">
-              Explore Plugins
-              <span>↓</span>
-            </a>
-            <span class="font-mono text-xs text-slateMute px-2">
-              02 Freeware Releases · macOS &amp; Windows
-            </span>
-          </div>
+        <div class="hero-actions">
+          <a href="#plugins" class="btn-primary">Explore Plugins <span>↓</span></a>
+          <span class="hero-meta">02 Freeware Releases · macOS &amp; Windows</span>
         </div>
       </div>
     </section>
 
-    <!-- 3. PLUGINS SECTION -->
-    <section id="plugins" class="border-b border-hairline py-24 sm:py-32">
-      <div class="max-w-6xl mx-auto px-6">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-14 gap-4">
+    <!-- 3. PLUGINS -->
+    <section id="plugins" class="section">
+      <div class="container">
+        <div class="section-head">
           <div>
-            <p class="font-mono text-xs uppercase tracking-[0.18em] text-slateMute mb-2">01 / Catalog</p>
-            <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight">Released Instruments &amp; FX</h2>
+            <div class="eyebrow">01 / Catalog</div>
+            <h2 class="section-title">Released Instruments &amp; FX</h2>
           </div>
-          <p class="font-mono text-xs text-slateMute">Tip: Drag knobs inside previews to test rotation</p>
+          <div class="tip">Tip: Drag knobs inside previews to test rotation</div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          
+        <div class="plugins-grid">
+
           <!-- CARD 1: SLOAM -->
-          <article class="bg-graphite border border-hairline flex flex-col justify-between card-lift">
+          <article class="plugin-card">
             <div>
-              <!-- Interactive Vector Mockup: SLOAM -->
-              <div class="border-b border-hairline bg-[#0D0D0F] p-6 sm:p-8 select-none">
-                <div class="border border-[#26262B] bg-[#111114] p-5 rounded-sm shadow-2xl">
-                  <div class="flex items-center justify-between mb-5">
-                    <span class="font-sans text-sm font-semibold tracking-[0.22em] uppercase text-ink">SLOAM</span>
-                    <span class="font-mono text-[10px] text-slateMute">BOREALSTUDIO · V1.0</span>
+              <div class="mockup-stage">
+                <div class="plugin-chassis">
+                  <div class="chassis-top">
+                    <span class="chassis-name-sloam">SLOAM</span>
+                    <span class="chassis-ver">BOREALSTUDIO · V1.0</span>
                   </div>
 
-                  <!-- Vector Waveform / Buffer Strip -->
-                  <svg viewBox="0 0 360 36" class="w-full h-9 mb-6 border border-[#1E1E24] bg-[#0B0B0D] rounded-sm">
+                  <svg viewBox="0 0 360 36" class="wave-svg">
                     <line x1="0" y1="18" x2="360" y2="18" stroke="#1E1E24" stroke-width="1"/>
                     <path d="M0 18 Q 30 6, 60 18 T 120 18 T 180 18 T 240 18 T 300 18 T 360 18" fill="none" stroke="#EDEDED" stroke-width="1.3" opacity="0.8"/>
                     <rect x="138" y="4" width="64" height="28" fill="#EDEDED" fill-opacity="0.06" stroke="#52525B" stroke-width="0.8" stroke-dasharray="2 2"/>
                   </svg>
 
-                  <!-- Vector Knobs Row -->
-                  <div class="grid grid-cols-4 gap-3 items-end text-center">
-                    <!-- Main SPEED Knob -->
-                    <div class="col-span-1 flex flex-col items-center">
-                      <svg viewBox="0 0 80 80" class="w-16 h-16 knob-interactive" data-angle="-35">
+                  <div class="sloam-knobs">
+                    <div class="knob-col">
+                      <svg viewBox="0 0 80 80" class="knob-lg knob-interactive" data-angle="-35">
                         <circle cx="40" cy="40" r="32" fill="none" stroke="#26262B" stroke-width="2.5"/>
                         <path d="M 17 62 A 32 32 0 1 1 56 12" fill="none" stroke="#EDEDED" stroke-width="2.5" stroke-linecap="round"/>
                         <circle cx="40" cy="40" r="24" fill="#18181C" stroke="#2E2E35" stroke-width="1"/>
                         <line x1="40" y1="40" x2="40" y2="19" stroke="#EDEDED" stroke-width="2" stroke-linecap="round" class="knob-needle"/>
                       </svg>
-                      <span class="font-mono text-[10px] tracking-wider text-slateMute mt-2">SPEED</span>
+                      <span class="knob-caption">SPEED</span>
                     </div>
 
-                    <!-- INERTIA -->
-                    <div class="flex flex-col items-center">
-                      <svg viewBox="0 0 64 64" class="w-12 h-12 knob-interactive" data-angle="20">
+                    <div class="knob-col">
+                      <svg viewBox="0 0 64 64" class="knob-md knob-interactive" data-angle="20">
                         <circle cx="32" cy="32" r="25" fill="none" stroke="#26262B" stroke-width="2"/>
                         <path d="M 14 50 A 25 25 0 1 1 46 12" fill="none" stroke="#A3A3A3" stroke-width="2" stroke-linecap="round"/>
                         <circle cx="32" cy="32" r="18" fill="#18181C" stroke="#2E2E35" stroke-width="1"/>
                         <line x1="32" y1="32" x2="32" y2="17" stroke="#EDEDED" stroke-width="1.8" stroke-linecap="round" class="knob-needle"/>
                       </svg>
-                      <span class="font-mono text-[10px] tracking-wider text-slateMute mt-2">DRIFT</span>
+                      <span class="knob-caption">DRIFT</span>
                     </div>
 
-                    <!-- AIR LPF -->
-                    <div class="flex flex-col items-center">
-                      <svg viewBox="0 0 64 64" class="w-12 h-12 knob-interactive" data-angle="45">
+                    <div class="knob-col">
+                      <svg viewBox="0 0 64 64" class="knob-md knob-interactive" data-angle="45">
                         <circle cx="32" cy="32" r="25" fill="none" stroke="#26262B" stroke-width="2"/>
                         <path d="M 14 50 A 25 25 0 1 1 52 20" fill="none" stroke="#A3A3A3" stroke-width="2" stroke-linecap="round"/>
                         <circle cx="32" cy="32" r="18" fill="#18181C" stroke="#2E2E35" stroke-width="1"/>
                         <line x1="32" y1="32" x2="32" y2="17" stroke="#EDEDED" stroke-width="1.8" stroke-linecap="round" class="knob-needle"/>
                       </svg>
-                      <span class="font-mono text-[10px] tracking-wider text-slateMute mt-2">TAIL</span>
+                      <span class="knob-caption">TAIL</span>
                     </div>
 
-                    <!-- FREEZE Switch -->
-                    <div class="flex flex-col items-center justify-end pb-0.5">
-                      <button type="button" onclick="this.classList.toggle('bg-ink'); this.classList.toggle('text-obsidian');" class="w-12 h-9 border border-hairlineLight font-mono text-[9px] tracking-widest uppercase text-ink hover:border-ink transition-colors">
-                        FRZ
-                      </button>
-                      <span class="font-mono text-[10px] tracking-wider text-slateMute mt-2.5">FREEZE</span>
+                    <div class="knob-col">
+                      <button type="button" class="frz-btn" onclick="this.classList.toggle('active')">FRZ</button>
+                      <span class="knob-caption">FREEZE</span>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <!-- Card Details -->
-              <div class="p-7 sm:p-8">
-                <div class="flex items-start justify-between gap-4 mb-4">
+              <div class="card-body">
+                <div class="card-header">
                   <div>
-                    <span class="font-mono text-[11px] uppercase tracking-widest text-slateMute block mb-1">Freeze / Ambient Texture Processor</span>
-                    <h3 class="text-2xl font-semibold tracking-tight text-ink">SLOAM</h3>
+                    <span class="card-sub">Freeze / Ambient Texture Processor</span>
+                    <h3 class="card-title">SLOAM</h3>
                   </div>
-                  <span class="font-mono text-xs border border-hairline px-2.5 py-1 text-ink">FREEWARE</span>
+                  <span class="badge-free">FREEWARE</span>
                 </div>
 
-                <p class="text-sm text-slateMute leading-relaxed mb-6">
+                <p class="card-desc">
                   Real-time variable-speed buffer engine engineered to stretch, pitch-shift, and suspend melodies into dense ambient tails with physical tape inertia.
                 </p>
 
-                <!-- Key Features -->
-                <div class="flex flex-wrap gap-2 mb-6">
-                  <span class="font-mono text-[11px] bg-obsidian border border-hairline px-2.5 py-1 text-ink">Buffer Freeze</span>
-                  <span class="font-mono text-[11px] bg-obsidian border border-hairline px-2.5 py-1 text-ink">Pitch Drift</span>
-                  <span class="font-mono text-[11px] bg-obsidian border border-hairline px-2.5 py-1 text-ink">Low-Pass Tail</span>
+                <div class="tags">
+                  <span class="tag">Buffer Freeze</span>
+                  <span class="tag">Pitch Drift</span>
+                  <span class="tag">Low-Pass Tail</span>
                 </div>
               </div>
             </div>
 
-            <!-- Footer Bar -->
-            <div class="px-7 sm:px-8 py-5 border-t border-hairline bg-obsidian/40 flex flex-wrap items-center justify-between gap-4">
-              <span class="font-mono text-[11px] text-slateMute">VST3 / AU · macOS &amp; Windows</span>
-              <a id="link-sloam" href="#" class="font-mono text-xs uppercase tracking-wider text-ink hover:underline flex items-center gap-2">
-                Download &amp; Specs <span>→</span>
-              </a>
+            <div class="card-footer">
+              <span class="formats">VST3 / AU · macOS &amp; Windows</span>
+              <a id="link-sloam" href="#" class="card-link">Download &amp; Specs →</a>
             </div>
           </article>
 
           <!-- CARD 2: VELVET -->
-          <article class="bg-graphite border border-hairline flex flex-col justify-between card-lift">
+          <article class="plugin-card">
             <div>
-              <!-- Interactive Vector Mockup: VELVET -->
-              <div class="border-b border-hairline bg-[#0D0D0F] p-6 sm:p-8 select-none">
-                <div class="border border-[#26262B] bg-[#111114] p-5 rounded-sm shadow-2xl">
-                  <div class="flex items-center justify-between mb-5">
-                    <span class="font-sans text-sm font-normal tracking-[0.26em] text-ink">Velvet</span>
-                    <div class="flex items-center gap-2">
-                      <span class="w-1.5 h-1.5 rounded-full bg-ink animate-pulse"></span>
-                      <span class="font-mono text-[10px] text-slateMute">TAPE ENGINE</span>
-                    </div>
+              <div class="mockup-stage">
+                <div class="plugin-chassis">
+                  <div class="chassis-top">
+                    <span class="chassis-name-velvet">Velvet</span>
+                    <span class="chassis-ver">
+                      <span class="pulse-dot"></span>
+                      <span>TAPE ENGINE</span>
+                    </span>
                   </div>
 
-                  <!-- Left Big Knob + Right 2x2 Grid -->
-                  <div class="grid grid-cols-12 gap-4 items-center py-1">
-                    <!-- Left: WEAR Macro -->
-                    <div class="col-span-5 flex flex-col items-center border-r border-[#222226] pr-3">
-                      <svg viewBox="0 0 100 100" class="w-24 h-24 knob-interactive" data-angle="-20">
+                  <div class="velvet-layout">
+                    <div class="velvet-left">
+                      <svg viewBox="0 0 100 100" class="knob-xl knob-interactive" data-angle="-20">
                         <circle cx="50" cy="50" r="40" fill="none" stroke="#26262B" stroke-width="3"/>
                         <path d="M 21 78 A 40 40 0 1 1 68 15" fill="none" stroke="#EDEDED" stroke-width="3" stroke-linecap="round"/>
                         <circle cx="50" cy="50" r="30" fill="#18181C" stroke="#2E2E35" stroke-width="1"/>
                         <line x1="50" y1="50" x2="50" y2="24" stroke="#EDEDED" stroke-width="2.2" stroke-linecap="round" class="knob-needle"/>
                       </svg>
-                      <span class="font-mono text-[10px] tracking-widest text-ink mt-2">WEAR</span>
+                      <span class="knob-caption" style="color:#EDEDED;">WEAR</span>
                     </div>
 
-                    <!-- Right: 4 Controls -->
-                    <div class="col-span-7 grid grid-cols-2 gap-y-3 gap-x-2 text-center pl-1">
-                      <div class="flex flex-col items-center">
-                        <svg viewBox="0 0 56 56" class="w-10 h-10 knob-interactive" data-angle="-30">
+                    <div class="velvet-right">
+                      <div class="knob-col">
+                        <svg viewBox="0 0 56 56" class="knob-sm knob-interactive" data-angle="-30">
                           <circle cx="28" cy="28" r="21" fill="none" stroke="#26262B" stroke-width="2"/>
                           <path d="M 13 43 A 21 21 0 1 1 36 9" fill="none" stroke="#A3A3A3" stroke-width="2" stroke-linecap="round"/>
                           <circle cx="28" cy="28" r="15" fill="#18181C" stroke="#2E2E35" stroke-width="1"/>
                           <line x1="28" y1="28" x2="28" y2="15" stroke="#EDEDED" stroke-width="1.6" stroke-linecap="round" class="knob-needle"/>
                         </svg>
-                        <span class="font-mono text-[9px] tracking-wider text-slateMute mt-1">DRIFT</span>
+                        <span class="knob-caption">DRIFT</span>
                       </div>
 
-                      <div class="flex flex-col items-center">
-                        <svg viewBox="0 0 56 56" class="w-10 h-10 knob-interactive" data-angle="40">
+                      <div class="knob-col">
+                        <svg viewBox="0 0 56 56" class="knob-sm knob-interactive" data-angle="40">
                           <circle cx="28" cy="28" r="21" fill="none" stroke="#26262B" stroke-width="2"/>
                           <path d="M 13 43 A 21 21 0 1 1 46 18" fill="none" stroke="#A3A3A3" stroke-width="2" stroke-linecap="round"/>
                           <circle cx="28" cy="28" r="15" fill="#18181C" stroke="#2E2E35" stroke-width="1"/>
                           <line x1="28" y1="28" x2="28" y2="15" stroke="#EDEDED" stroke-width="1.6" stroke-linecap="round" class="knob-needle"/>
                         </svg>
-                        <span class="font-mono text-[9px] tracking-wider text-slateMute mt-1">TONE</span>
+                        <span class="knob-caption">TONE</span>
                       </div>
 
-                      <div class="flex flex-col items-center">
-                        <svg viewBox="0 0 56 56" class="w-10 h-10 knob-interactive" data-angle="-45">
+                      <div class="knob-col">
+                        <svg viewBox="0 0 56 56" class="knob-sm knob-interactive" data-angle="-45">
                           <circle cx="28" cy="28" r="21" fill="none" stroke="#26262B" stroke-width="2"/>
                           <path d="M 13 43 A 21 21 0 0 1 28 7" fill="none" stroke="#A3A3A3" stroke-width="2" stroke-linecap="round"/>
                           <circle cx="28" cy="28" r="15" fill="#18181C" stroke="#2E2E35" stroke-width="1"/>
                           <line x1="28" y1="28" x2="28" y2="15" stroke="#EDEDED" stroke-width="1.6" stroke-linecap="round" class="knob-needle"/>
                         </svg>
-                        <span class="font-mono text-[9px] tracking-wider text-slateMute mt-1">NOISE</span>
+                        <span class="knob-caption">NOISE</span>
                       </div>
 
-                      <div class="flex flex-col items-center">
-                        <svg viewBox="0 0 56 56" class="w-10 h-10 knob-interactive" data-angle="90">
+                      <div class="knob-col">
+                        <svg viewBox="0 0 56 56" class="knob-sm knob-interactive" data-angle="90">
                           <circle cx="28" cy="28" r="21" fill="none" stroke="#26262B" stroke-width="2"/>
                           <path d="M 13 43 A 21 21 0 1 1 43 43" fill="none" stroke="#A3A3A3" stroke-width="2" stroke-linecap="round"/>
                           <circle cx="28" cy="28" r="15" fill="#18181C" stroke="#2E2E35" stroke-width="1"/>
                           <line x1="28" y1="28" x2="28" y2="15" stroke="#EDEDED" stroke-width="1.6" stroke-linecap="round" class="knob-needle"/>
                         </svg>
-                        <span class="font-mono text-[9px] tracking-wider text-slateMute mt-1">MIX</span>
+                        <span class="knob-caption">MIX</span>
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <!-- Card Details -->
-              <div class="p-7 sm:p-8">
-                <div class="flex items-start justify-between gap-4 mb-4">
+              <div class="card-body">
+                <div class="card-header">
                   <div>
-                    <span class="font-mono text-[11px] uppercase tracking-widest text-slateMute block mb-1">Tape Degradation &amp; Saturation</span>
-                    <h3 class="text-2xl font-semibold tracking-tight text-ink">Velvet</h3>
+                    <span class="card-sub">Tape Degradation &amp; Saturation</span>
+                    <h3 class="card-title">Velvet</h3>
                   </div>
-                  <span class="font-mono text-xs border border-hairline px-2.5 py-1 text-ink">FREEWARE</span>
+                  <span class="badge-free">FREEWARE</span>
                 </div>
 
-                <p class="text-sm text-slateMute leading-relaxed mb-6">
+                <p class="card-desc">
                   Stereo magnetic tape processor combining asymmetric tanh saturation, dual-LFO pitch instability, stochastic volume dropouts, and envelope-following hiss.
                 </p>
 
-                <!-- Key Features -->
-                <div class="flex flex-wrap gap-2 mb-6">
-                  <span class="font-mono text-[11px] bg-obsidian border border-hairline px-2.5 py-1 text-ink">Wear Macro</span>
-                  <span class="font-mono text-[11px] bg-obsidian border border-hairline px-2.5 py-1 text-ink">Wow &amp; Flutter</span>
-                  <span class="font-mono text-[11px] bg-obsidian border border-hairline px-2.5 py-1 text-ink">Tape Dropouts</span>
-                  <span class="font-mono text-[11px] bg-obsidian border border-hairline px-2.5 py-1 text-ink">Dynamic Hiss</span>
+                <div class="tags">
+                  <span class="tag">Wear Macro</span>
+                  <span class="tag">Wow &amp; Flutter</span>
+                  <span class="tag">Tape Dropouts</span>
+                  <span class="tag">Dynamic Hiss</span>
                 </div>
               </div>
             </div>
 
-            <!-- Footer Bar -->
-            <div class="px-7 sm:px-8 py-5 border-t border-hairline bg-obsidian/40 flex flex-wrap items-center justify-between gap-4">
-              <span class="font-mono text-[11px] text-slateMute">VST3 / AU · macOS &amp; Windows</span>
-              <a id="link-velvet" href="#" class="font-mono text-xs uppercase tracking-wider text-ink hover:underline flex items-center gap-2">
-                Download &amp; Specs <span>→</span>
-              </a>
+            <div class="card-footer">
+              <span class="formats">VST3 / AU · macOS &amp; Windows</span>
+              <a id="link-velvet" href="#" class="card-link">Download &amp; Specs →</a>
             </div>
           </article>
 
@@ -370,35 +882,37 @@
       </div>
     </section>
 
-    <!-- 4. PHILOSOPHY SECTION -->
-    <section id="philosophy" class="border-b border-hairline py-24 sm:py-32">
-      <div class="max-w-6xl mx-auto px-6">
-        <div class="mb-14">
-          <p class="font-mono text-xs uppercase tracking-[0.18em] text-slateMute mb-2">02 / Principles</p>
-          <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight">Studio Philosophy</h2>
+    <!-- 4. PHILOSOPHY -->
+    <section id="philosophy" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">02 / Principles</div>
+            <h2 class="section-title">Studio Philosophy</h2>
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 border border-hairline divide-y md:divide-y-0 md:divide-x divide-hairline bg-graphite">
-          <div class="p-8 sm:p-10">
-            <span class="font-mono text-xs text-slateMute block mb-6">[ 01 ]</span>
-            <h3 class="text-xl font-semibold mb-3 text-ink">Zero Clutter</h3>
-            <p class="text-sm text-slateMute leading-relaxed">
+        <div class="philosophy-grid">
+          <div class="phil-item">
+            <span class="phil-num">[ 01 ]</span>
+            <h3>Zero Clutter</h3>
+            <p>
               Every control earns its place on the panel. We strip away nested sub-menus and redundant meters so you can dial in a sound by ear in seconds.
             </p>
           </div>
 
-          <div class="p-8 sm:p-10">
-            <span class="font-mono text-xs text-slateMute block mb-6">[ 02 ]</span>
-            <h3 class="text-xl font-semibold mb-3 text-ink">Organic Character</h3>
-            <p class="text-sm text-slateMute leading-relaxed">
+          <div class="phil-item">
+            <span class="phil-num">[ 02 ]</span>
+            <h3>Organic Character</h3>
+            <p>
               Digital audio is too sterile by default. We model physical tape inertia, subtle pitch drift, and unpredictable dropouts that breathe life into static synths.
             </p>
           </div>
 
-          <div class="p-8 sm:p-10">
-            <span class="font-mono text-xs text-slateMute block mb-6">[ 03 ]</span>
-            <h3 class="text-xl font-semibold mb-3 text-ink">Lightweight DSP</h3>
-            <p class="text-sm text-slateMute leading-relaxed">
+          <div class="phil-item">
+            <span class="phil-num">[ 03 ]</span>
+            <h3>Lightweight DSP</h3>
+            <p>
               Written in native C++ and JUCE with zero-allocation audio threads and smooth parameter interpolation—run dozens of instances without CPU spikes.
             </p>
           </div>
@@ -406,30 +920,26 @@
       </div>
     </section>
 
-    <!-- 5. FOUNDER SECTION -->
-    <section id="founder" class="py-24 sm:py-32">
-      <div class="max-w-6xl mx-auto px-6">
-        <div class="bg-graphite border border-hairline p-8 sm:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div class="lg:col-span-4">
-            <p class="font-mono text-xs uppercase tracking-[0.18em] text-slateMute mb-2">03 / Founder</p>
-            <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight text-ink mb-2">Yan Sinyavsky</h2>
-            <p class="font-mono text-xs text-slateMute">Yan Siniauski · Синявский Ян</p>
+    <!-- 5. FOUNDER -->
+    <section id="founder" class="founder-section">
+      <div class="container">
+        <div class="founder-box">
+          <div>
+            <div class="eyebrow">03 / Founder</div>
+            <h2 class="founder-name">Yan Sinyavsky</h2>
+            <p class="founder-alt">Yan Siniauski · Синявский Ян</p>
           </div>
 
-          <div class="lg:col-span-8 lg:border-l lg:border-hairline lg:pl-12">
-            <p class="text-base sm:text-lg text-ink/90 leading-relaxed mb-5">
+          <div class="founder-bio">
+            <p class="lead">
               BorealStudio was founded by Minsk-based developer, entrepreneur, and ambient music producer <strong>Yan Sinyavsky (Yan Siniauski)</strong> at the intersection of C++ DSP engineering and atmospheric sound design.
             </p>
-            <p class="text-sm text-slateMute leading-relaxed mb-7">
+            <p class="sub">
               Frustrated by overly complex, CPU-heavy effects that interrupt creative flow, Yan started building minimalist audio tools designed to inspire from the very first knob turn—bridging tactile hardware feel with modern digital production.
             </p>
-            <div class="flex flex-wrap items-center gap-6 font-mono text-xs">
-              <a id="founder-site" href="#" target="_blank" rel="noopener" class="text-ink hover:underline">
-                Personal Hub ↗
-              </a>
-              <a id="founder-gh" href="#" target="_blank" rel="noopener" class="text-slateMute hover:text-ink transition-colors">
-                GitHub (@theyatree) ↗
-              </a>
+            <div class="founder-links">
+              <a id="founder-site" href="#" target="_blank" rel="noopener">Personal Hub ↗</a>
+              <a id="founder-gh" href="#" target="_blank" rel="noopener" class="secondary">GitHub (@theyatree) ↗</a>
             </div>
           </div>
         </div>
@@ -438,24 +948,23 @@
   </main>
 
   <!-- 6. FOOTER -->
-  <footer class="border-t border-hairline bg-obsidian">
-    <div class="max-w-6xl mx-auto px-6 py-12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+  <footer>
+    <div class="container footer-inner">
       <div>
-        <p class="font-mono text-xs text-ink mb-1">© 2026 BorealStudio</p>
-        <p class="font-mono text-[11px] text-slateMute">Designed &amp; Engineered by Yan Sinyavsky</p>
+        <p class="copy">© 2026 BorealStudio</p>
+        <p class="credit">Designed &amp; Engineered by Yan Sinyavsky</p>
       </div>
 
-      <div class="flex flex-wrap items-center gap-6 font-mono text-xs text-slateMute">
-        <a id="ft-gh" href="#" target="_blank" rel="noopener" class="hover:text-ink transition-colors">GitHub</a>
-        <a id="ft-itch" href="#" target="_blank" rel="noopener" class="hover:text-ink transition-colors">Itch.io</a>
-        <a href="mailto:yatreedev@gmail.com" class="hover:text-ink transition-colors">yatreedev@gmail.com</a>
+      <div class="footer-links">
+        <a id="ft-gh" href="#" target="_blank" rel="noopener">GitHub</a>
+        <a id="ft-itch" href="#" target="_blank" rel="noopener">Itch.io</a>
+        <a href="mailto:yatreedev@gmail.com">yatreedev@gmail.com</a>
       </div>
     </div>
   </footer>
 
   <!-- Interactive Knob Rotation & Safe Link Hydration -->
   <script>
-    // 1. Safe URL hydration
     const ghRoot = "https://github." + "com";
     const pagesRoot = "https://borealsound.github." + "io";
     const founderUrl = "https://theyatree.github." + "io/";
@@ -469,7 +978,6 @@
     document.getElementById("ft-gh").href = ghRoot + "/BorealSound";
     document.getElementById("ft-itch").href = itchUrl;
 
-    // 2. Interactive SVG Knobs in Plugin Previews
     document.querySelectorAll(".knob-interactive").forEach((knob) => {
       let currentAngle = parseFloat(knob.dataset.angle || "0");
       const needle = knob.querySelector(".knob-needle");
