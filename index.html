@@ -6,24 +6,16 @@
   <title>BorealStudio — Atmospheric Audio Software</title>
   <meta name="description" content="BorealStudio (BorealSound) is an independent audio software studio founded by Yan Sinyavsky (Yan Siniauski). Free VST3 & AU plugins: SLOAM and Velvet.">
   <meta name="keywords" content="BorealStudio, BorealSound, Yan Sinyavsky, Yan Siniauski, Синявский Ян, SLOAM, Velvet, VST3, AU, free audio plugins">
-  <link rel="canonical" href="https://borealsound.github.io/">
+  <link id="canonical-url" rel="canonical" href="">
 
-  <!-- Schema.org -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "BorealStudio",
-    "alternateName": "BorealSound",
-    "url": "https://borealsound.github.io/",
-    "founder": {
-      "@type": "Person",
-      "name": "Yan Siniauski",
-      "alternateName": ["Yan Sinyavsky", "Синявский Ян"],
-      "url": "https://github.io"
-    }
-  }
-  </script>
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="BorealStudio — Atmospheric Audio Software">
+  <meta property="og:description" content="Tactile audio tools for atmospheric sound design by Yan Siniauski. Free VST3 & AU plugins for Windows & macOS: SLOAM and Velvet.">
+  <meta id="og-url" property="og:url" content="">
+
+  <!-- Schema.org JSON-LD (динамически собирается скриптом ниже для 100% целостности ссылок) -->
+  <script id="schema-jsonld" type="application/ld+json"></script>
 
   <style>
     :root {
@@ -53,21 +45,20 @@
       position: relative;
     }
 
-    /* Ambient floating aurora glows */
     .ambient-glow {
       position: fixed;
       border-radius: 50%;
       filter: blur(130px);
       pointer-events: none;
       z-index: 0;
-      opacity: 0.22;
+      opacity: 0.2;
       animation: driftGlow 16s ease-in-out infinite alternate;
     }
 
     .glow-1 {
       width: 520px;
       height: 520px;
-      background: radial-gradient(circle, #38BDF8 0%, transparent 70%);
+      background: radial-gradient(circle, #64748B 0%, transparent 70%);
       top: -160px;
       left: 12%;
     }
@@ -95,7 +86,6 @@
       z-index: 2;
     }
 
-    /* Reveal animation on scroll */
     .reveal {
       opacity: 0;
       transform: translateY(28px);
@@ -107,7 +97,6 @@
       transform: translateY(0);
     }
 
-    /* Floating Glass Header */
     header {
       position: sticky;
       top: 16px;
@@ -146,8 +135,8 @@
       width: 9px;
       height: 9px;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--ice), var(--rose));
-      box-shadow: 0 0 12px rgba(125, 211, 252, 0.6);
+      background: linear-gradient(135deg, #CBD5E1, var(--rose));
+      box-shadow: 0 0 12px rgba(203, 213, 225, 0.5);
       transition: transform 0.4s ease;
     }
 
@@ -168,7 +157,6 @@
 
     nav a:hover { color: var(--text); }
 
-    /* Hero */
     .hero {
       text-align: center;
       padding: 110px 0 90px;
@@ -192,8 +180,8 @@
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: var(--ice);
-      box-shadow: 0 0 8px var(--ice);
+      background: #E2E8F0;
+      box-shadow: 0 0 8px #E2E8F0;
       animation: pulse 2s infinite;
     }
 
@@ -241,7 +229,6 @@
       box-shadow: 0 16px 40px rgba(255, 255, 255, 0.22);
     }
 
-    /* Animated Equalizer Wave Divider */
     .eq-wave {
       display: flex;
       align-items: center;
@@ -256,7 +243,7 @@
       width: 3px;
       height: 8px;
       border-radius: 99px;
-      background: linear-gradient(180deg, var(--ice), var(--rose));
+      background: linear-gradient(180deg, #CBD5E1, var(--rose));
       animation: eqAnim 1.4s ease-in-out infinite;
     }
 
@@ -274,7 +261,6 @@
       50% { height: 28px; }
     }
 
-    /* Plugins Showcase */
     .section {
       padding: 80px 0;
     }
@@ -296,7 +282,7 @@
 
     .plugins-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
       gap: 28px;
     }
 
@@ -318,85 +304,41 @@
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
     }
 
-    /* Sleek Interactive Preview Box */
-    .preview-box {
+    .shot-stage {
       border-radius: 16px;
-      padding: 22px;
+      padding: 20px;
       margin-bottom: 24px;
-      position: relative;
+      height: 236px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       overflow: hidden;
       border: 1px solid rgba(255, 255, 255, 0.06);
-      user-select: none;
+      position: relative;
     }
 
-    .preview-sloam {
-      background: radial-gradient(circle at 50% 0%, #142230 0%, #0B0D12 85%);
+    .stage-sloam {
+      background: radial-gradient(circle at 50% 10%, #1C1E24 0%, #0B0C0E 90%);
     }
 
-    .preview-velvet {
-      background: radial-gradient(circle at 50% 0%, #2B101C 0%, #0E070A 85%);
+    .stage-velvet {
+      background: radial-gradient(circle at 50% 10%, #2B101C 0%, #0E070A 90%);
     }
 
-    .ui-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
+    .shot-stage img {
+      max-width: 100%;
+      max-height: 196px;
+      width: auto;
+      height: auto;
+      border-radius: 10px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75);
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .ui-name-sloam {
-      font-weight: 700;
-      font-size: 0.9rem;
-      letter-spacing: 0.2em;
-      color: #F0F9FF;
+    .plugin-card:hover .shot-stage img {
+      transform: scale(1.035);
     }
 
-    .ui-name-velvet {
-      font-weight: 400;
-      font-size: 0.95rem;
-      letter-spacing: 0.25em;
-      color: #FFE4EC;
-    }
-
-    .ui-tag {
-      font-family: var(--font-mono);
-      font-size: 0.65rem;
-      color: rgba(255, 255, 255, 0.45);
-    }
-
-    /* Knobs */
-    .knobs-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-around;
-      gap: 12px;
-      padding: 8px 0;
-    }
-
-    .knob-unit {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .knob-svg {
-      cursor: ns-resize;
-      transition: filter 0.25s ease;
-    }
-
-    .knob-svg:hover {
-      filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.25));
-    }
-
-    .knob-label {
-      font-family: var(--font-mono);
-      font-size: 0.62rem;
-      letter-spacing: 0.08em;
-      color: rgba(255, 255, 255, 0.55);
-    }
-
-    /* Card Text */
     .card-top {
       display: flex;
       align-items: center;
@@ -409,14 +351,14 @@
       font-weight: 600;
     }
 
-    .pill-ice {
+    .pill-slate {
       font-family: var(--font-mono);
       font-size: 0.68rem;
       padding: 4px 11px;
       border-radius: 999px;
-      color: var(--ice);
-      background: rgba(125, 211, 252, 0.1);
-      border: 1px solid rgba(125, 211, 252, 0.25);
+      color: #CBD5E1;
+      background: rgba(148, 163, 184, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.25);
     }
 
     .pill-rose {
@@ -461,7 +403,7 @@
       font-size: 0.88rem;
       font-weight: 600;
       text-decoration: none;
-      transition: transform 0.25s ease, opacity 0.25s ease;
+      transition: transform 0.25s ease, opacity 0.25s ease, background 0.25s ease;
     }
 
     .btn-card:hover {
@@ -469,9 +411,9 @@
       opacity: 0.92;
     }
 
-    .btn-ice {
-      background: var(--ice);
-      color: #07080B;
+    .btn-slate {
+      background: #E2E8F0;
+      color: #090A0D;
     }
 
     .btn-rose {
@@ -479,7 +421,6 @@
       color: #FFFFFF;
     }
 
-    /* Simple 3-column Philosophy */
     .phil-row {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -510,7 +451,6 @@
       color: var(--muted);
     }
 
-    /* Clean Founder Banner */
     .founder-card {
       border-radius: 24px;
       background: linear-gradient(135deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.015) 100%);
@@ -551,7 +491,6 @@
       color: #07080B;
     }
 
-    /* Footer */
     footer {
       padding: 48px 0 64px;
       text-align: center;
@@ -583,11 +522,9 @@
 </head>
 <body>
 
-  <!-- Soft Ambient Glows -->
   <div class="ambient-glow glow-1" aria-hidden="true"></div>
   <div class="ambient-glow glow-2" aria-hidden="true"></div>
 
-  <!-- Floating Glass Header -->
   <header>
     <div class="nav-pill">
       <a href="#" class="logo">
@@ -605,7 +542,6 @@
 
   <main class="container">
 
-    <!-- Hero -->
     <section class="hero reveal">
       <div class="badge-pill">
         <span class="live-pulse"></span>
@@ -623,7 +559,6 @@
         <span>↓</span>
       </a>
 
-      <!-- Animated Soundwave Bars -->
       <div class="eq-wave" aria-hidden="true">
         <span class="eq-bar"></span>
         <span class="eq-bar"></span>
@@ -637,58 +572,22 @@
       </div>
     </section>
 
-    <!-- Plugins -->
     <section id="plugins" class="section reveal">
       <h2 class="section-title">Released Plugins</h2>
-      <p class="section-sub">Drag any knob inside the previews to feel the controls · Freeware</p>
+      <p class="section-sub">Freeware tools for Windows &amp; macOS · Zero registration</p>
 
       <div class="plugins-grid">
 
         <!-- SLOAM Card -->
         <article class="plugin-card">
           <div>
-            <div class="preview-box preview-sloam">
-              <div class="ui-top">
-                <span class="ui-name-sloam">SLOAM</span>
-                <span class="ui-tag">FREE · VST3</span>
-              </div>
-
-              <div class="knobs-row">
-                <div class="knob-unit">
-                  <svg width="74" height="74" viewBox="0 0 80 80" class="knob-svg knob-interactive" data-angle="-35">
-                    <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="3"/>
-                    <path d="M 17 62 A 32 32 0 1 1 56 12" fill="none" stroke="#7DD3FC" stroke-width="3" stroke-linecap="round"/>
-                    <circle cx="40" cy="40" r="24" fill="#111620" stroke="rgba(125,211,252,0.25)" stroke-width="1"/>
-                    <line x1="40" y1="40" x2="40" y2="19" stroke="#F0F9FF" stroke-width="2.2" stroke-linecap="round" class="knob-needle"/>
-                  </svg>
-                  <span class="knob-label">SPEED</span>
-                </div>
-
-                <div class="knob-unit">
-                  <svg width="54" height="54" viewBox="0 0 64 64" class="knob-svg knob-interactive" data-angle="20">
-                    <circle cx="32" cy="32" r="25" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2.5"/>
-                    <path d="M 14 50 A 25 25 0 1 1 46 12" fill="none" stroke="#7DD3FC" stroke-width="2.5" stroke-linecap="round"/>
-                    <circle cx="32" cy="32" r="18" fill="#111620" stroke="rgba(255,255,252,0.12)" stroke-width="1"/>
-                    <line x1="32" y1="32" x2="32" y2="17" stroke="#F0F9FF" stroke-width="2" stroke-linecap="round" class="knob-needle"/>
-                  </svg>
-                  <span class="knob-label">INERTIA</span>
-                </div>
-
-                <div class="knob-unit">
-                  <svg width="54" height="54" viewBox="0 0 64 64" class="knob-svg knob-interactive" data-angle="45">
-                    <circle cx="32" cy="32" r="25" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2.5"/>
-                    <path d="M 14 50 A 25 25 0 1 1 52 20" fill="none" stroke="#7DD3FC" stroke-width="2.5" stroke-linecap="round"/>
-                    <circle cx="32" cy="32" r="18" fill="#111620" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
-                    <line x1="32" y1="32" x2="32" y2="17" stroke="#F0F9FF" stroke-width="2" stroke-linecap="round" class="knob-needle"/>
-                  </svg>
-                  <span class="knob-label">AIR</span>
-                </div>
-              </div>
+            <div class="shot-stage stage-sloam">
+              <img id="img-sloam" src="" alt="SLOAM VST3 Plugin Interface">
             </div>
 
             <div class="card-top">
               <h3 class="card-title">SLOAM</h3>
-              <span class="pill-ice">VST3 · Win / Mac</span>
+              <span class="pill-slate">VST3 · Win / Mac</span>
             </div>
 
             <p class="card-desc">
@@ -702,49 +601,14 @@
             </div>
           </div>
 
-          <a id="link-sloam" href="#" class="btn-card btn-ice">Download SLOAM →</a>
+          <a id="link-sloam" href="#" class="btn-card btn-slate">Download SLOAM →</a>
         </article>
 
         <!-- Velvet Card -->
         <article class="plugin-card">
           <div>
-            <div class="preview-box preview-velvet">
-              <div class="ui-top">
-                <span class="ui-name-velvet">Velvet</span>
-                <span class="ui-tag">FREE · VST3 / AU</span>
-              </div>
-
-              <div class="knobs-row">
-                <div class="knob-unit">
-                  <svg width="74" height="74" viewBox="0 0 80 80" class="knob-svg knob-interactive" data-angle="-15">
-                    <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="3"/>
-                    <path d="M 17 62 A 32 32 0 1 1 60 16" fill="none" stroke="#FB7185" stroke-width="3" stroke-linecap="round"/>
-                    <circle cx="40" cy="40" r="24" fill="#1A0B12" stroke="rgba(251,113,133,0.3)" stroke-width="1"/>
-                    <line x1="40" y1="40" x2="40" y2="19" stroke="#FFE4EC" stroke-width="2.2" stroke-linecap="round" class="knob-needle"/>
-                  </svg>
-                  <span class="knob-label">WEAR</span>
-                </div>
-
-                <div class="knob-unit">
-                  <svg width="54" height="54" viewBox="0 0 64 64" class="knob-svg knob-interactive" data-angle="-30">
-                    <circle cx="32" cy="32" r="25" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2.5"/>
-                    <path d="M 14 50 A 25 25 0 1 1 38 9" fill="none" stroke="#FB7185" stroke-width="2.5" stroke-linecap="round"/>
-                    <circle cx="32" cy="32" r="18" fill="#1A0B12" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
-                    <line x1="32" y1="32" x2="32" y2="17" stroke="#FFE4EC" stroke-width="2" stroke-linecap="round" class="knob-needle"/>
-                  </svg>
-                  <span class="knob-label">DRIFT</span>
-                </div>
-
-                <div class="knob-unit">
-                  <svg width="54" height="54" viewBox="0 0 64 64" class="knob-svg knob-interactive" data-angle="10">
-                    <circle cx="32" cy="32" r="25" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2.5"/>
-                    <path d="M 14 50 A 25 25 0 1 1 48 14" fill="none" stroke="#FB7185" stroke-width="2.5" stroke-linecap="round"/>
-                    <circle cx="32" cy="32" r="18" fill="#1A0B12" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
-                    <line x1="32" y1="32" x2="32" y2="17" stroke="#FFE4EC" stroke-width="2" stroke-linecap="round" class="knob-needle"/>
-                  </svg>
-                  <span class="knob-label">NOISE</span>
-                </div>
-              </div>
+            <div class="shot-stage stage-velvet">
+              <img id="img-velvet" src="" alt="Velvet VST3/AU Plugin Interface">
             </div>
 
             <div class="card-top">
@@ -769,7 +633,6 @@
       </div>
     </section>
 
-    <!-- Philosophy -->
     <section id="philosophy" class="section reveal">
       <h2 class="section-title">Studio Philosophy</h2>
       <p class="section-sub">Three simple rules behind every tool we build</p>
@@ -792,7 +655,6 @@
       </div>
     </section>
 
-    <!-- Founder -->
     <section id="founder" class="section reveal">
       <div class="founder-card">
         <div>
@@ -810,7 +672,6 @@
 
   </main>
 
-  <!-- Footer -->
   <footer>
     <div class="container">
       <div class="footer-links">
@@ -823,20 +684,90 @@
   </footer>
 
   <script>
-    // 1. Safe Link Hydration
     const ghRoot = "https://github." + "com";
     const pagesRoot = "https://borealsound.github." + "io";
     const founderUrl = "https://theyatree.github." + "io/";
     const itchUrl = "https://theyatree.itch." + "io/";
+    const studioUrl = pagesRoot + "/";
+    const sloamUrl = pagesRoot + "/SLOAM/";
+    const velvetUrl = pagesRoot + "/Velvet/";
 
+    // 1. Meta & Canonical Links
+    document.getElementById("canonical-url").href = studioUrl;
+    document.getElementById("og-url").content = studioUrl;
+
+    // 2. Navigation, Images & Buttons
     document.getElementById("nav-gh").href = ghRoot + "/BorealSound";
-    document.getElementById("link-sloam").href = pagesRoot + "/SLOAM/";
-    document.getElementById("link-velvet").href = pagesRoot + "/Velvet/";
+    document.getElementById("link-sloam").href = sloamUrl;
+    document.getElementById("link-velvet").href = velvetUrl;
+    document.getElementById("img-sloam").src = sloamUrl + "preview.png";
+    document.getElementById("img-velvet").src = velvetUrl + "preview.png";
     document.getElementById("founder-site").href = founderUrl;
     document.getElementById("ft-gh").href = ghRoot + "/BorealSound";
     document.getElementById("ft-itch").href = itchUrl;
 
-    // 2. Smooth Scroll Reveal Observer
+    // 3. Full Schema.org Structured Data (Organization + Founder + Software Catalog)
+    const schemaData = {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": studioUrl + "#organization",
+          "name": "BorealStudio",
+          "alternateName": "BorealSound",
+          "url": studioUrl,
+          "founder": {
+            "@type": "Person",
+            "name": "Yan Siniauski",
+            "alternateName": ["Yan Sinyavsky", "Синявский Ян"],
+            "url": founderUrl
+          },
+          "sameAs": [
+            ghRoot + "/BorealSound",
+            itchUrl,
+            sloamUrl,
+            velvetUrl
+          ]
+        },
+        {
+          "@type": "ItemList",
+          "name": "BorealStudio Audio Plugins",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "item": {
+                "@type": "SoftwareApplication",
+                "name": "SLOAM",
+                "operatingSystem": "Windows, macOS",
+                "applicationCategory": "MultimediaApplication",
+                "url": sloamUrl,
+                "image": sloamUrl + "preview.png",
+                "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+                "author": { "@id": studioUrl + "#organization" }
+              }
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "item": {
+                "@type": "SoftwareApplication",
+                "name": "Velvet",
+                "operatingSystem": "Windows, macOS",
+                "applicationCategory": "MultimediaApplication",
+                "url": velvetUrl,
+                "image": velvetUrl + "preview.png",
+                "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+                "author": { "@id": studioUrl + "#organization" }
+              }
+            }
+          ]
+        }
+      ]
+    };
+    document.getElementById("schema-jsonld").textContent = JSON.stringify(schemaData);
+
+    // 4. Smooth Scroll Reveal
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
@@ -846,43 +777,6 @@
     }, { threshold: 0.12 });
 
     document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
-
-    // 3. Interactive Knob Rotation
-    document.querySelectorAll(".knob-interactive").forEach((knob) => {
-      let currentAngle = parseFloat(knob.dataset.angle || "0");
-      const needle = knob.querySelector(".knob-needle");
-
-      const updateRotation = (angle) => {
-        const clamped = Math.max(-135, Math.min(135, angle));
-        currentAngle = clamped;
-        needle.style.transformOrigin = "50% 50%";
-        needle.style.transform = `rotate(${clamped}deg)`;
-      };
-
-      updateRotation(currentAngle);
-
-      let isDragging = false;
-      let startY = 0;
-      let startAngle = 0;
-
-      knob.addEventListener("pointerdown", (e) => {
-        isDragging = true;
-        startY = e.clientY;
-        startAngle = currentAngle;
-        knob.setPointerCapture(e.pointerId);
-      });
-
-      knob.addEventListener("pointermove", (e) => {
-        if (!isDragging) return;
-        const deltaY = startY - e.clientY;
-        updateRotation(startAngle + deltaY * 1.6);
-      });
-
-      knob.addEventListener("pointerup", (e) => {
-        isDragging = false;
-        knob.releasePointerCapture(e.pointerId);
-      });
-    });
   </script>
 
 </body>
