@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BorealStudio — Tactile Audio Tools for Atmospheric Sound Design</title>
+  <meta name="description" content="BorealStudio is an independent audio software studio founded by Yan Sinyavsky (Yan Siniauski). Free VST3 & AU effects for macOS and Windows: SLOAM and Velvet.">
+  <meta name="keywords" content="BorealStudio, BorealSound, Yan Sinyavsky, Yan Siniauski, Синявский Ян, SLOAM, Velvet, VST3, AU, free audio plugins, ambient DSP">
+  <link rel="canonical" href="https://borealsound.github.io/">
+
+  <!-- Fonts: Space Grotesk + JetBrains Mono -->
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0A0A0A',
+            graphite: '#121212',
+            graphiteHover: '#161616',
+            hairline: '#222222',
+            hairlineLight: '#333333',
+            ink: '#EDEDED',
+            slateMute: '#737373'
+          },
+          fontFamily: {
+            sans: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Schema.org Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "BorealStudio",
+    "alternateName": "BorealSound",
+    "url": "https://borealsound.github.io/",
+    "founder": {
+      "@type": "Person",
+      "name": "Yan Siniauski",
+      "alternateName": ["Yan Sinyavsky", "Синявский Ян"],
+      "url": "https://github.io"
+    }
+  }
+  </script>
+
+  <style>
+    body {
+      background-color: #0A0A0A;
+      color: #EDEDED;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Subtle analog film/DSP noise overlay */
+    .noise-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://w3.org id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* Subtle modular grid background */
+    .bg-grid {
+      background-size: 64px 64px;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+    }
+
+    .knob-interactive {
+      cursor: ns-resize;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: center;
+    }
+
+    .card-lift {
+      transition: border-color 0.3s ease, background-color 0.3s ease, transform 0.3s ease;
+    }
+    .card-lift:hover {
+      border-color: #383838;
+      background-color: #151515;
+    }
+  </style>
+</head>
+<body class="bg-obsidian text-ink font-sans bg-grid selection:bg-ink selection:text-obsidian">
+
+  <div class="noise-overlay" aria-hidden="true"></div>
+
+  <!-- 1. HEADER -->
+  <header class="sticky top-0 z-40 border-b border-hairline bg-obsidian/85 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-3 group">
+        <span class="w-2 h-2 bg-ink inline-block transition-transform duration-300 group-hover:rotate-45"></span>
+        <span class="text-base font-semibold tracking-[0.14em] uppercase text-ink">BorealStudio</span>
+      </a>
+
+      <nav class="flex items-center gap-6 sm:gap-9 text-xs font-mono uppercase tracking-wider text-slateMute">
+        <a href="#plugins" class="hover:text-ink transition-colors">Plugins</a>
+        <a href="#philosophy" class="hover:text-ink transition-colors">Philosophy</a>
+        <a href="#founder" class="hover:text-ink transition-colors">Founder</a>
+        <a id="nav-gh" href="#" target="_blank" rel="noopener" class="hover:text-ink transition-colors flex items-center gap-1">
+          GitHub <span aria-hidden="true">↗</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- 2. HERO SECTION -->
+    <section class="border-b border-hairline">
+      <div class="max-w-6xl mx-auto px-6 py-24 sm:py-36">
+        <div class="max-w-3xl">
+          <div class="inline-flex items-center gap-2.5 border border-hairline bg-graphite px-3.5 py-1.5 mb-8">
+            <span class="w-1.5 h-1.5 rounded-full bg-ink"></span>
+            <span class="font-mono text-[11px] uppercase tracking-[0.16em] text-slateMute">DSP Lab · VST3 / AU · Minsk</span>
+          </div>
+
+          <h1 class="text-4xl sm:text-6xl lg:text-[68px] font-semibold tracking-[-0.03em] leading-[1.04] text-ink mb-7">
+            Tactile audio tools for atmospheric sound design.
+          </h1>
+
+          <p class="text-base sm:text-lg text-slateMute max-w-xl leading-relaxed mb-11">
+            We engineer focused, zero-clutter audio processors built around organic texture, physical inertia, and immediate musical character—free from bloated menus and visual noise.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-4">
+            <a href="#plugins" class="inline-flex items-center gap-3 bg-ink text-obsidian font-mono text-xs font-semibold uppercase tracking-widest px-7 py-4 hover:bg-white transition-colors">
+              Explore Plugins
+              <span>↓</span>
+            </a>
+            <span class="font-mono text-xs text-slateMute px-2">
+              02 Freeware Releases · macOS &amp; Windows
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PLUGINS SECTION -->
+    <section id="plugins" class="border-b border-hairline py-24 sm:py-32">
+      <div class="max-w-6xl mx-auto px-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-14 gap-4">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-[0.18em] text-slateMute mb-2">01 / Catalog</p>
+            <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight">Released Instruments &amp; FX</h2>
+          </div>
+          <p class="font-mono text-xs text-slateMute">Tip: Drag knobs inside previews to test rotation</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          
+          <!-- CARD 1: SLOAM -->
+          <article class="bg-graphite border border-hairline flex flex-col justify-between card-lift">
+            <div>
+              <!-- Interactive Vector Mockup: SLOAM -->
+              <div class="border-b border-hairline bg-[#0D0D0F] p-6 sm:p-8 select-none">
+                <div class="border border-[#26262B] bg-[#111114] p-5 rounded-sm shadow-2xl">
+                  <div class="flex items-center justify-between mb-5">
+                    <span class="font-sans text-sm font-semibold tracking-[0.22em] uppercase text-ink">SLOAM</span>
+                    <span class="font-mono text-[10px] text-slateMute">BOREALSTUDIO · V1.0</span>
+                  </div>
+
+                  <!-- Vector Waveform / Buffer Strip -->
+                  <svg viewBox="0 0 360 36" class="w-full h-9 mb-6 border border-[#1E1E24] bg-[#0B0B0D] rounded-sm">
+                    <line x1="0" y1="18" x2="360" y2="18" stroke="#1E1E24" stroke-width="1"/>
+                    <path d="M0 18 Q 30 6, 60 18 T 120 18 T 180 18 T 240 18 T 300 18 T 360 18" fill="none" stroke="#EDEDED" stroke-width="1.3" opacity="0.8"/>
+                    <rect x="138" y="4" width="64" height="28" fill="#EDEDED" fill-opacity="0.06" stroke="#52525B" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  </svg>
+
+                  <!-- Vector Knobs Row -->
+                  <div class="grid grid-cols-4 gap-3 items-end text-center">
+                    <!-- Main SPEED Knob -->
+                    <div class="col-span-1 flex flex-col items-center">
+                      <svg viewBox="0 0 80 80" class="w-16 h-16 knob-interactive" data-angle="-35">
+                        <circle cx="40" cy="40" r="32" fill="none" stroke="#26262B" stroke-width="2.5"/>
+                        <path d="M 17 62 A 32 32 0 1 1 56 12" fill="none" stroke="#EDEDED" stroke-width="2.5" stroke-linecap="round"/>
+                        <circle cx="40" cy="40" r="24" fill="#18181C" stroke="#2E2E35" stroke-width="1"/>
+                        <line x1="40" y1="40" x2="40" y2="19" stroke="#EDEDED" stroke-width="2" stroke-linecap="round" class="knob-needle"/>
+                      </svg>
+                      <span class="font-mono text-[10px] tracking-wider text-slateMute mt-2">SPEED</span>
+                    </div>
+
+                    <!-- INERTIA -->
+                    <div class="flex flex-col items-center">
+                      <svg viewBox="0 0 64 64" class="w-12 h-12 knob-interactive" data-angle="20">
+                        <circle cx="32" cy="32" r="25" fill="none" stroke="#26262B" stroke-width="2"/>
+                        <path d="M 14 50 A 25 25 0 1 1 46 12" fill="none" stroke="#A3A3A3" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="32" cy="32" r="18" fill="#18181C" stroke="#2E2E35" stroke-width="1"/>
+                        <line x1="32" y1="32" x2="32" y2="17" stroke="#EDEDED" stroke-width="1.8" stroke-linecap="round" class="knob-needle"/>
+                      </svg>
+                      <span class="font-mono text-[10px] tracking-wider text-slateMute mt-2">DRIFT</span>
+                    </div>
+
+                    <!-- AIR LPF -->
+                    <div class="flex flex-col items-center">
+                      <svg viewBox="0 0 64 64" class="w-12 h-12 knob-interactive" data-angle="45">
+                        <circle cx="32" cy="32" r="25" fill="none" stroke="#26262B" stroke-width="2"/>
+                        <path d="M 14 50 A 25 25 0 1 1 52 20" fill="none" stroke="#A3A3A3" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="32" cy="32" r="18" fill="#18181C" stroke="#2E2E35" stroke-width="1"/>
+                        <line x1="32" y1="32" x2="32" y2="17" stroke="#EDEDED" stroke-width="1.8" stroke-linecap="round" class="knob-needle"/>
+                      </svg>
+                      <span class="font-mono text-[10px] tracking-wider text-slateMute mt-2">TAIL</span>
+                    </div>
+
+                    <!-- FREEZE Switch -->
+                    <div class="flex flex-col items-center justify-end pb-0.5">
+                      <button type="button" onclick="this.classList.toggle('bg-ink'); this.classList.toggle('text-obsidian');" class="w-12 h-9 border border-hairlineLight font-mono text-[9px] tracking-widest uppercase text-ink hover:border-ink transition-colors">
+                        FRZ
+                      </button>
+                      <span class="font-mono text-[10px] tracking-wider text-slateMute mt-2.5">FREEZE</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card Details -->
+              <div class="p-7 sm:p-8">
+                <div class="flex items-start justify-between gap-4 mb-4">
+                  <div>
+                    <span class="font-mono text-[11px] uppercase tracking-widest text-slateMute block mb-1">Freeze / Ambient Texture Processor</span>
+                    <h3 class="text-2xl font-semibold tracking-tight text-ink">SLOAM</h3>
+                  </div>
+                  <span class="font-mono text-xs border border-hairline px-2.5 py-1 text-ink">FREEWARE</span>
+                </div>
+
+                <p class="text-sm text-slateMute leading-relaxed mb-6">
+                  Real-time variable-speed buffer engine engineered to stretch, pitch-shift, and suspend melodies into dense ambient tails with physical tape inertia.
+                </p>
+
+                <!-- Key Features -->
+                <div class="flex flex-wrap gap-2 mb-6">
+                  <span class="font-mono text-[11px] bg-obsidian border border-hairline px-2.5 py-1 text-ink">Buffer Freeze</span>
+                  <span class="font-mono text-[11px] bg-obsidian border border-hairline px-2.5 py-1 text-ink">Pitch Drift</span>
+                  <span class="font-mono text-[11px] bg-obsidian border border-hairline px-2.5 py-1 text-ink">Low-Pass Tail</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Footer Bar -->
+            <div class="px-7 sm:px-8 py-5 border-t border-hairline bg-obsidian/40 flex flex-wrap items-center justify-between gap-4">
+              <span class="font-mono text-[11px] text-slateMute">VST3 / AU · macOS &amp; Windows</span>
+              <a id="link-sloam" href="#" class="font-mono text-xs uppercase tracking-wider text-ink hover:underline flex items-center gap-2">
+                Download &amp; Specs <span>→</span>
+              </a>
+            </div>
+          </article>
+
+          <!-- CARD 2: VELVET -->
+          <article class="bg-graphite border border-hairline flex flex-col justify-between card-lift">
+            <div>
+              <!-- Interactive Vector Mockup: VELVET -->
+              <div class="border-b border-hairline bg-[#0D0D0F] p-6 sm:p-8 select-none">
+                <div class="border border-[#26262B] bg-[#111114] p-5 rounded-sm shadow-2xl">
+                  <div class="flex items-center justify-between mb-5">
+                    <span class="font-sans text-sm font-normal tracking-[0.26em] text-ink">Velvet</span>
+                    <div class="flex items-center gap-2">
+                      <span class="w-1.5 h-1.5 rounded-full bg-ink animate-pulse"></span>
+                      <span class="font-mono text-[10px] text-slateMute">TAPE ENGINE</span>
+                    </div>
+                  </div>
+
+                  <!-- Left Big Knob + Right 2x2 Grid -->
+                  <div class="grid grid-cols-12 gap-4 items-center py-1">
+                    <!-- Left: WEAR Macro -->
+                    <div class="col-span-5 flex flex-col items-center border-r border-[#222226] pr-3">
+                      <svg viewBox="0 0 100 100" class="w-24 h-24 knob-interactive" data-angle="-20">
+                        <circle cx="50" cy="50" r="40" fill="none" stroke="#26262B" stroke-width="3"/>
+                        <path d="M 21 78 A 40 40 0 1 1 68 15" fill="none" stroke="#EDEDED" stroke-width="3" stroke-linecap="round"/>
+                        <circle cx="50" cy="50" r="30" fill="#18181C" stroke="#2E2E35" stroke-width="1"/>
+                        <line x1="50" y1="50" x2="50" y2="24" stroke="#EDEDED" stroke-width="2.2" stroke-linecap="round" class="knob-needle"/>
+                      </svg>
+                      <span class="font-mono text-[10px] tracking-widest text-ink mt-2">WEAR</span>
+                    </div>
+
+                    <!-- Right: 4 Controls -->
+                    <div class="col-span-7 grid grid-cols-2 gap-y-3 gap-x-2 text-center pl-1">
+                      <div class="flex flex-col items-center">
+                        <svg viewBox="0 0 56 56" class="w-10 h-10 knob-interactive" data-angle="-30">
+                          <circle cx="28" cy="28" r="21" fill="none" stroke="#26262B" stroke-width="2"/>
+                          <path d="M 13 43 A 21 21 0 1 1 36 9" fill="none" stroke="#A3A3A3" stroke-width="2" stroke-linecap="round"/>
+                          <circle cx="28" cy="28" r="15" fill="#18181C" stroke="#2E2E35" stroke-width="1"/>
+                          <line x1="28" y1="28" x2="28" y2="15" stroke="#EDEDED" stroke-width="1.6" stroke-linecap="round" class="knob-needle"/>
+                        </svg>
+                        <span class="font-mono text-[9px] tracking-wider text-slateMute mt-1">DRIFT</span>
+                      </div>
+
+                      <div class="flex flex-col items-center">
+                        <svg viewBox="0 0 56 56" class="w-10 h-10 knob-interactive" data-angle="40">
+                          <circle cx="28" cy="28" r="21" fill="none" stroke="#26262B" stroke-width="2"/>
+                          <path d="M 13 43 A 21 21 0 1 1 46 18" fill="none" stroke="#A3A3A3" stroke-width="2" stroke-linecap="round"/>
+                          <circle cx="28" cy="28" r="15" fill="#18181C" stroke="#2E2E35" stroke-width="1"/>
+                          <line x1="28" y1="28" x2="28" y2="15" stroke="#EDEDED" stroke-width="1.6" stroke-linecap="round" class="knob-needle"/>
+                        </svg>
+                        <span class="font-mono text-[9px] tracking-wider text-slateMute mt-1">TONE</span>
+                      </div>
+
+                      <div class="flex flex-col items-center">
+                        <svg viewBox="0 0 56 56" class="w-10 h-10 knob-interactive" data-angle="-45">
+                          <circle cx="28" cy="28" r="21" fill="none" stroke="#26262B" stroke-width="2"/>
+                          <path d="M 13 43 A 21 21 0 0 1 28 7" fill="none" stroke="#A3A3A3" stroke-width="2" stroke-linecap="round"/>
+                          <circle cx="28" cy="28" r="15" fill="#18181C" stroke="#2E2E35" stroke-width="1"/>
+                          <line x1="28" y1="28" x2="28" y2="15" stroke="#EDEDED" stroke-width="1.6" stroke-linecap="round" class="knob-needle"/>
+                        </svg>
+                        <span class="font-mono text-[9px] tracking-wider text-slateMute mt-1">NOISE</span>
+                      </div>
+
+                      <div class="flex flex-col items-center">
+                        <svg viewBox="0 0 56 56" class="w-10 h-10 knob-interactive" data-angle="90">
+                          <circle cx="28" cy="28" r="21" fill="none" stroke="#26262B" stroke-width="2"/>
+                          <path d="M 13 43 A 21 21 0 1 1 43 43" fill="none" stroke="#A3A3A3" stroke-width="2" stroke-linecap="round"/>
+                          <circle cx="28" cy="28" r="15" fill="#18181C" stroke="#2E2E35" stroke-width="1"/>
+                          <line x1="28" y1="28" x2="28" y2="15" stroke="#EDEDED" stroke-width="1.6" stroke-linecap="round" class="knob-needle"/>
+                        </svg>
+                        <span class="font-mono text-[9px] tracking-wider text-slateMute mt-1">MIX</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card Details -->
+              <div class="p-7 sm:p-8">
+                <div class="flex items-start justify-between gap-4 mb-4">
+                  <div>
+                    <span class="font-mono text-[11px] uppercase tracking-widest text-slateMute block mb-1">Tape Degradation &amp; Saturation</span>
+                    <h3 class="text-2xl font-semibold tracking-tight text-ink">Velvet</h3>
+                  </div>
+                  <span class="font-mono text-xs border border-hairline px-2.5 py-1 text-ink">FREEWARE</span>
+                </div>
+
+                <p class="text-sm text-slateMute leading-relaxed mb-6">
+                  Stereo magnetic tape processor combining asymmetric tanh saturation, dual-LFO pitch instability, stochastic volume dropouts, and envelope-following hiss.
+                </p>
+
+                <!-- Key Features -->
+                <div class="flex flex-wrap gap-2 mb-6">
+                  <span class="font-mono text-[11px] bg-obsidian border border-hairline px-2.5 py-1 text-ink">Wear Macro</span>
+                  <span class="font-mono text-[11px] bg-obsidian border border-hairline px-2.5 py-1 text-ink">Wow &amp; Flutter</span>
+                  <span class="font-mono text-[11px] bg-obsidian border border-hairline px-2.5 py-1 text-ink">Tape Dropouts</span>
+                  <span class="font-mono text-[11px] bg-obsidian border border-hairline px-2.5 py-1 text-ink">Dynamic Hiss</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Footer Bar -->
+            <div class="px-7 sm:px-8 py-5 border-t border-hairline bg-obsidian/40 flex flex-wrap items-center justify-between gap-4">
+              <span class="font-mono text-[11px] text-slateMute">VST3 / AU · macOS &amp; Windows</span>
+              <a id="link-velvet" href="#" class="font-mono text-xs uppercase tracking-wider text-ink hover:underline flex items-center gap-2">
+                Download &amp; Specs <span>→</span>
+              </a>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PHILOSOPHY SECTION -->
+    <section id="philosophy" class="border-b border-hairline py-24 sm:py-32">
+      <div class="max-w-6xl mx-auto px-6">
+        <div class="mb-14">
+          <p class="font-mono text-xs uppercase tracking-[0.18em] text-slateMute mb-2">02 / Principles</p>
+          <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight">Studio Philosophy</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 border border-hairline divide-y md:divide-y-0 md:divide-x divide-hairline bg-graphite">
+          <div class="p-8 sm:p-10">
+            <span class="font-mono text-xs text-slateMute block mb-6">[ 01 ]</span>
+            <h3 class="text-xl font-semibold mb-3 text-ink">Zero Clutter</h3>
+            <p class="text-sm text-slateMute leading-relaxed">
+              Every control earns its place on the panel. We strip away nested sub-menus and redundant meters so you can dial in a sound by ear in seconds.
+            </p>
+          </div>
+
+          <div class="p-8 sm:p-10">
+            <span class="font-mono text-xs text-slateMute block mb-6">[ 02 ]</span>
+            <h3 class="text-xl font-semibold mb-3 text-ink">Organic Character</h3>
+            <p class="text-sm text-slateMute leading-relaxed">
+              Digital audio is too sterile by default. We model physical tape inertia, subtle pitch drift, and unpredictable dropouts that breathe life into static synths.
+            </p>
+          </div>
+
+          <div class="p-8 sm:p-10">
+            <span class="font-mono text-xs text-slateMute block mb-6">[ 03 ]</span>
+            <h3 class="text-xl font-semibold mb-3 text-ink">Lightweight DSP</h3>
+            <p class="text-sm text-slateMute leading-relaxed">
+              Written in native C++ and JUCE with zero-allocation audio threads and smooth parameter interpolation—run dozens of instances without CPU spikes.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. FOUNDER SECTION -->
+    <section id="founder" class="py-24 sm:py-32">
+      <div class="max-w-6xl mx-auto px-6">
+        <div class="bg-graphite border border-hairline p-8 sm:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-4">
+            <p class="font-mono text-xs uppercase tracking-[0.18em] text-slateMute mb-2">03 / Founder</p>
+            <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight text-ink mb-2">Yan Sinyavsky</h2>
+            <p class="font-mono text-xs text-slateMute">Yan Siniauski · Синявский Ян</p>
+          </div>
+
+          <div class="lg:col-span-8 lg:border-l lg:border-hairline lg:pl-12">
+            <p class="text-base sm:text-lg text-ink/90 leading-relaxed mb-5">
+              BorealStudio was founded by Minsk-based developer, entrepreneur, and ambient music producer <strong>Yan Sinyavsky (Yan Siniauski)</strong> at the intersection of C++ DSP engineering and atmospheric sound design.
+            </p>
+            <p class="text-sm text-slateMute leading-relaxed mb-7">
+              Frustrated by overly complex, CPU-heavy effects that interrupt creative flow, Yan started building minimalist audio tools designed to inspire from the very first knob turn—bridging tactile hardware feel with modern digital production.
+            </p>
+            <div class="flex flex-wrap items-center gap-6 font-mono text-xs">
+              <a id="founder-site" href="#" target="_blank" rel="noopener" class="text-ink hover:underline">
+                Personal Hub ↗
+              </a>
+              <a id="founder-gh" href="#" target="_blank" rel="noopener" class="text-slateMute hover:text-ink transition-colors">
+                GitHub (@theyatree) ↗
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 6. FOOTER -->
+  <footer class="border-t border-hairline bg-obsidian">
+    <div class="max-w-6xl mx-auto px-6 py-12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+      <div>
+        <p class="font-mono text-xs text-ink mb-1">© 2026 BorealStudio</p>
+        <p class="font-mono text-[11px] text-slateMute">Designed &amp; Engineered by Yan Sinyavsky</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-6 font-mono text-xs text-slateMute">
+        <a id="ft-gh" href="#" target="_blank" rel="noopener" class="hover:text-ink transition-colors">GitHub</a>
+        <a id="ft-itch" href="#" target="_blank" rel="noopener" class="hover:text-ink transition-colors">Itch.io</a>
+        <a href="mailto:yatreedev@gmail.com" class="hover:text-ink transition-colors">yatreedev@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Interactive Knob Rotation & Safe Link Hydration -->
+  <script>
+    // 1. Safe URL hydration
+    const ghRoot = "https://github." + "com";
+    const pagesRoot = "https://borealsound.github." + "io";
+    const founderUrl = "https://theyatree.github." + "io/";
+    const itchUrl = "https://theyatree.itch." + "io/";
+
+    document.getElementById("nav-gh").href = ghRoot + "/BorealSound";
+    document.getElementById("link-sloam").href = pagesRoot + "/SLOAM/";
+    document.getElementById("link-velvet").href = pagesRoot + "/Velvet/";
+    document.getElementById("founder-site").href = founderUrl;
+    document.getElementById("founder-gh").href = ghRoot + "/theyatree";
+    document.getElementById("ft-gh").href = ghRoot + "/BorealSound";
+    document.getElementById("ft-itch").href = itchUrl;
+
+    // 2. Interactive SVG Knobs in Plugin Previews
+    document.querySelectorAll(".knob-interactive").forEach((knob) => {
+      let currentAngle = parseFloat(knob.dataset.angle || "0");
+      const needle = knob.querySelector(".knob-needle");
+
+      const updateRotation = (angle) => {
+        const clamped = Math.max(-135, Math.min(135, angle));
+        currentAngle = clamped;
+        needle.style.transformOrigin = "50% 50%";
+        needle.style.transform = `rotate(${clamped}deg)`;
+      };
+
+      updateRotation(currentAngle);
+
+      let isDragging = false;
+      let startY = 0;
+      let startAngle = 0;
+
+      knob.addEventListener("pointerdown", (e) => {
+        isDragging = true;
+        startY = e.clientY;
+        startAngle = currentAngle;
+        knob.setPointerCapture(e.pointerId);
+      });
+
+      knob.addEventListener("pointermove", (e) => {
+        if (!isDragging) return;
+        const deltaY = startY - e.clientY;
+        updateRotation(startAngle + deltaY * 1.5);
+      });
+
+      knob.addEventListener("pointerup", (e) => {
+        isDragging = false;
+        knob.releasePointerCapture(e.pointerId);
+      });
+    });
+  </script>
+
+</body>
+</html>
