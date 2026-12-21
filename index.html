@@ -1,784 +1,415 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BorealSound — Atmospheric Audio Software</title>
-  <link rel="icon" type="image/png" href="favicon.png">
-  <meta name="description" content="BorealSound (BorealSound) is an independent audio software studio founded by Yan Sinyavsky (Yan Siniauski). Free VST3 & AU plugins: SLOAM and Velvet.">
-  <meta name="keywords" content="BorealSound, BorealSound, Yan Sinyavsky, Yan Siniauski, Синявский Ян, SLOAM, Velvet, VST3, AU, free audio plugins">
-  <link id="canonical-url" rel="canonical" href="">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BorealSound — Independent Audio Software Studio by Yan Siniauski</title>
+  <meta name="description" content="BorealSound is an independent audio software studio founded by Yan Siniauski, crafting freeware cross-platform VST3 and Audio Unit effect plugins for Windows and macOS: SLOAM, Velvet, and Larfert." />
+  <link rel="canonical" href="https://github.io" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230D0E12'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23E2E8F0'/%3E%3C/svg%3E" />
 
-  <!-- Open Graph -->
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="BorealSound — Atmospheric Audio Software">
-  <meta property="og:description" content="Tactile audio tools for atmospheric sound design by Yan Siniauski. Free VST3 & AU plugins for Windows & macOS: SLOAM and Velvet.">
-  <meta id="og-url" property="og:url" content="">
-
-  <!-- Schema.org JSON-LD (динамически собирается скриптом ниже для 100% целостности ссылок) -->
-  <script id="schema-jsonld" type="application/ld+json"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "BorealSound",
+    "alternateName": "BorealStudio",
+    "url": "https://github.io",
+    "founder": {
+      "@type": "Person",
+      "name": "Yan Siniauski",
+      "url": "https://github.io",
+      "sameAs": [
+        "https://github.com",
+        "https://orcid.org"
+      ]
+    },
+    "sameAs": [
+      "https://github.com"
+    ],
+    "makesOffer": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "SLOAM",
+        "operatingSystem": "Windows, macOS",
+        "applicationCategory": "MultimediaApplication",
+        "url": "https://github.io",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "Velvet",
+        "operatingSystem": "Windows, macOS",
+        "applicationCategory": "MultimediaApplication",
+        "url": "https://github.io",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "Larfert",
+        "operatingSystem": "Windows, macOS",
+        "applicationCategory": "MultimediaApplication",
+        "url": "https://github.io",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    ]
+  }
+  </script>
 
   <style>
     :root {
-      --bg: #07080B;
-      --surface: rgba(255, 255, 255, 0.03);
-      --surface-hover: rgba(255, 255, 255, 0.055);
-      --border: rgba(255, 255, 255, 0.08);
-      --border-hover: rgba(255, 255, 255, 0.2);
-      --text: #F5F7FA;
-      --muted: #8E95A5;
-      --ice: #7DD3FC;
-      --rose: #FB7185;
-      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Monaco, monospace;
+      --bg: #0B0C0F;
+      --surface: #12141A;
+      --surface-hover: #181B23;
+      --border: #222632;
+      --ink: #F3F4F6;
+      --muted: #9CA3AF;
+      --accent: #E5E7EB;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
 
     body {
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: var(--font-sans);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
       line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
-      position: relative;
-    }
-
-    .ambient-glow {
-      position: fixed;
-      border-radius: 50%;
-      filter: blur(130px);
-      pointer-events: none;
-      z-index: 0;
-      opacity: 0.2;
-      animation: driftGlow 16s ease-in-out infinite alternate;
-    }
-
-    .glow-1 {
-      width: 520px;
-      height: 520px;
-      background: radial-gradient(circle, #64748B 0%, transparent 70%);
-      top: -160px;
-      left: 12%;
-    }
-
-    .glow-2 {
-      width: 480px;
-      height: 480px;
-      background: radial-gradient(circle, #F43F5E 0%, transparent 70%);
-      top: 380px;
-      right: 8%;
-      animation-delay: -6s;
-    }
-
-    @keyframes driftGlow {
-      0% { transform: translate(0, 0) scale(1); }
-      50% { transform: translate(35px, 25px) scale(1.08); }
-      100% { transform: translate(-25px, 40px) scale(0.95); }
+      min-height: 100vh;
     }
 
     .container {
-      max-width: 1040px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 0 24px;
-      position: relative;
-      z-index: 2;
-    }
-
-    .reveal {
-      opacity: 0;
-      transform: translateY(28px);
-      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .reveal.visible {
-      opacity: 1;
-      transform: translateY(0);
+      padding: 40px 24px 72px;
     }
 
     header {
-      position: sticky;
-      top: 16px;
-      z-index: 40;
-      padding: 0 16px;
-    }
-
-    .nav-pill {
-      max-width: 1008px;
-      margin: 0 auto;
-      height: 56px;
-      padding: 0 22px;
-      border-radius: 999px;
-      background: rgba(13, 15, 22, 0.72);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--border);
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+      align-items: center;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 64px;
     }
 
     .logo {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      color: var(--text);
-      font-weight: 600;
-      font-size: 0.92rem;
+      font-size: 18px;
+      font-weight: 800;
       letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: none;
     }
-
-    .logo-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #CBD5E1, var(--rose));
-      box-shadow: 0 0 12px rgba(203, 213, 225, 0.5);
-      transition: transform 0.4s ease;
-    }
-
-    .logo:hover .logo-dot { transform: scale(1.35); }
 
     nav {
       display: flex;
-      align-items: center;
       gap: 24px;
-      font-size: 0.84rem;
+      font-size: 14px;
     }
 
     nav a {
       color: var(--muted);
       text-decoration: none;
-      transition: color 0.25s ease;
+      font-weight: 500;
+      transition: color 0.15s ease;
     }
 
-    nav a:hover { color: var(--text); }
+    nav a:hover { color: var(--ink); }
 
     .hero {
-      text-align: center;
-      padding: 110px 0 90px;
+      max-width: 720px;
+      margin-bottom: 64px;
     }
 
-    .badge-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 16px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      color: var(--muted);
-      margin-bottom: 28px;
-    }
-
-    .live-pulse {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #E2E8F0;
-      box-shadow: 0 0 8px #E2E8F0;
-      animation: pulse 2s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.8); }
-    }
-
-    .hero h1 {
-      font-size: clamp(2.5rem, 6vw, 4.4rem);
+    .eyebrow {
+      font-size: 12px;
       font-weight: 700;
-      letter-spacing: -0.035em;
-      line-height: 1.06;
-      max-width: 760px;
-      margin: 0 auto 22px;
-      background: linear-gradient(180deg, #FFFFFF 0%, #A3ACBE 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: clamp(36px, 5vw, 54px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 20px;
     }
 
     .hero p {
-      font-size: 1.08rem;
+      font-size: 18px;
       color: var(--muted);
-      max-width: 520px;
-      margin: 0 auto 38px;
+      line-height: 1.65;
     }
 
-    .hero-cta {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 14px 30px;
-      border-radius: 999px;
-      background: var(--text);
-      color: #07080B;
-      font-weight: 600;
-      font-size: 0.9rem;
-      text-decoration: none;
-      box-shadow: 0 10px 30px rgba(255, 255, 255, 0.12);
-      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
-    }
-
-    .hero-cta:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 16px 40px rgba(255, 255, 255, 0.22);
-    }
-
-    .eq-wave {
+    .section-header {
       display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      height: 32px;
-      margin-top: 56px;
-      opacity: 0.55;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 24px;
     }
 
-    .eq-bar {
-      width: 3px;
-      height: 8px;
-      border-radius: 99px;
-      background: linear-gradient(180deg, #CBD5E1, var(--rose));
-      animation: eqAnim 1.4s ease-in-out infinite;
-    }
-
-    .eq-bar:nth-child(2) { animation-delay: 0.15s; }
-    .eq-bar:nth-child(3) { animation-delay: 0.3s; }
-    .eq-bar:nth-child(4) { animation-delay: 0.45s; }
-    .eq-bar:nth-child(5) { animation-delay: 0.6s; }
-    .eq-bar:nth-child(6) { animation-delay: 0.35s; }
-    .eq-bar:nth-child(7) { animation-delay: 0.2s; }
-    .eq-bar:nth-child(8) { animation-delay: 0.5s; }
-    .eq-bar:nth-child(9) { animation-delay: 0.1s; }
-
-    @keyframes eqAnim {
-      0%, 100% { height: 6px; }
-      50% { height: 28px; }
-    }
-
-    .section {
-      padding: 80px 0;
-    }
-
-    .section-title {
-      text-align: center;
-      font-size: clamp(1.7rem, 3vw, 2.2rem);
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      margin-bottom: 10px;
-    }
-
-    .section-sub {
-      text-align: center;
-      font-size: 0.92rem;
+    .section-header h2 {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
       color: var(--muted);
-      margin-bottom: 48px;
+    }
+
+    .section-header span {
+      font-size: 13px;
+      color: var(--muted);
     }
 
     .plugins-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 28px;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 24px;
+      margin-bottom: 72px;
     }
 
     .plugin-card {
-      border-radius: 24px;
       background: var(--surface);
       border: 1px solid var(--border);
-      padding: 24px;
+      border-radius: 20px;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, background 0.35s ease, box-shadow 0.4s ease;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
     }
 
     .plugin-card:hover {
-      transform: translateY(-6px);
+      transform: translateY(-4px);
+      border-color: #383F52;
       background: var(--surface-hover);
-      border-color: var(--border-hover);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
     }
 
-    .shot-stage {
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 24px;
-      height: 236px;
+    .thumb {
+      aspect-ratio: 16 / 9;
+      background: #090A0D;
       display: flex;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      position: relative;
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
     }
 
-    .stage-sloam {
-      background: radial-gradient(circle at 50% 10%, #1C1E24 0%, #0B0C0E 90%);
+    .thumb.cream-bg {
+      background: #EFE7D8;
     }
 
-    .stage-velvet {
-      background: radial-gradient(circle at 50% 10%, #2B101C 0%, #0E070A 90%);
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
     }
 
-    .shot-stage img {
-      max-width: 100%;
-      max-height: 196px;
-      width: auto;
-      height: auto;
-      border-radius: 10px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75);
-      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .plugin-card:hover .shot-stage img {
-      transform: scale(1.035);
+    .card-body {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
     }
 
     .card-top {
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
       margin-bottom: 10px;
     }
 
-    .card-title {
-      font-size: 1.45rem;
-      font-weight: 600;
+    .card-top h3 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
     }
 
-    .pill-slate {
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      padding: 4px 11px;
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
       border-radius: 999px;
-      color: #CBD5E1;
-      background: rgba(148, 163, 184, 0.12);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-    }
-
-    .pill-rose {
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      padding: 4px 11px;
-      border-radius: 999px;
-      color: var(--rose);
-      background: rgba(251, 113, 133, 0.1);
-      border: 1px solid rgba(251, 113, 133, 0.25);
-    }
-
-    .card-desc {
-      font-size: 0.92rem;
+      background: rgba(255, 255, 255, 0.06);
       color: var(--muted);
+    }
+
+    .card-body p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.6;
       margin-bottom: 20px;
+      flex-grow: 1;
     }
 
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 24px;
-    }
-
-    .chip {
-      font-size: 0.75rem;
-      color: #CBD5E1;
-      background: rgba(255, 255, 255, 0.04);
-      padding: 4px 12px;
-      border-radius: 999px;
-    }
-
-    .btn-card {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      width: 100%;
-      padding: 13px 20px;
-      border-radius: 14px;
-      font-size: 0.88rem;
+    .card-link {
+      font-size: 14px;
       font-weight: 600;
-      text-decoration: none;
-      transition: transform 0.25s ease, opacity 0.25s ease, background 0.25s ease;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    .btn-card:hover {
-      transform: translateY(-2px);
-      opacity: 0.92;
-    }
-
-    .btn-slate {
-      background: #E2E8F0;
-      color: #090A0D;
-    }
-
-    .btn-rose {
-      background: #E11D48;
-      color: #FFFFFF;
-    }
-
-    .phil-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 20px;
-    }
-
-    .phil-card {
-      border-radius: 20px;
+    .about-box {
       background: var(--surface);
       border: 1px solid var(--border);
-      padding: 28px;
-      transition: border-color 0.3s ease, transform 0.3s ease;
+      border-radius: 20px;
+      padding: 32px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
     }
 
-    .phil-card:hover {
-      border-color: var(--border-hover);
-      transform: translateY(-3px);
+    .about-text {
+      max-width: 640px;
     }
 
-    .phil-card h3 {
-      font-size: 1.08rem;
-      font-weight: 600;
+    .about-text h2 {
+      font-size: 20px;
+      font-weight: 700;
       margin-bottom: 8px;
     }
 
-    .phil-card p {
-      font-size: 0.88rem;
+    .about-text p {
+      font-size: 15px;
       color: var(--muted);
     }
 
-    .founder-card {
-      border-radius: 24px;
-      background: linear-gradient(135deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.015) 100%);
-      border: 1px solid var(--border);
-      padding: 36px 40px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 24px;
-    }
-
-    .founder-card h3 {
-      font-size: 1.35rem;
-      font-weight: 600;
-      margin-bottom: 6px;
-    }
-
-    .founder-card p {
-      font-size: 0.92rem;
-      color: var(--muted);
-      max-width: 580px;
-    }
-
-    .founder-btn {
+    .btn-outline {
       padding: 12px 22px;
-      border-radius: 999px;
-      border: 1px solid var(--border-hover);
-      color: var(--text);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      color: var(--ink);
       text-decoration: none;
-      font-size: 0.85rem;
-      font-weight: 500;
-      transition: background 0.25s ease, color 0.25s ease;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
-    .founder-btn:hover {
-      background: var(--text);
-      color: #07080B;
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: #4B5563;
     }
 
     footer {
-      padding: 48px 0 64px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.82rem;
-    }
-
-    .footer-links {
+      margin-top: 64px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
       display: flex;
-      justify-content: center;
-      gap: 24px;
-      margin-bottom: 16px;
-    }
-
-    .footer-links a {
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
       color: var(--muted);
-      text-decoration: none;
-      transition: color 0.2s ease;
     }
 
-    .footer-links a:hover { color: var(--text); }
-
-    @media (max-width: 640px) {
-      .hero { padding: 80px 0 60px; }
-      nav { gap: 14px; font-size: 0.78rem; }
-      .founder-card { padding: 28px 24px; }
+    footer a {
+      color: var(--ink);
+      text-decoration: none;
     }
   </style>
 </head>
 <body>
-
-  <div class="ambient-glow glow-1" aria-hidden="true"></div>
-  <div class="ambient-glow glow-2" aria-hidden="true"></div>
-
-  <header>
-    <div class="nav-pill">
-      <a href="#" class="logo">
-        <span class="logo-dot"></span>
-        <span>BorealSound</span>
-      </a>
+  <div class="container">
+    <header>
+      <a href="https://github.io" class="logo">BorealSound</a>
       <nav>
         <a href="#plugins">Plugins</a>
-        <a href="#philosophy">Philosophy</a>
-        <a href="#founder">Founder</a>
-        <a id="nav-gh" href="#" target="_blank" rel="noopener">GitHub ↗</a>
+        <a href="https://github.com">GitHub</a>
+        <a href="https://github.io">Developer</a>
       </nav>
-    </div>
-  </header>
+    </header>
 
-  <main class="container">
-
-    <section class="hero reveal">
-      <div class="badge-pill">
-        <span class="live-pulse"></span>
-        <span>VST3 &amp; AU · macOS &amp; Windows</span>
-      </div>
-
-      <h1>Tactile audio tools for atmospheric sound.</h1>
-
+    <section class="hero">
+      <div class="eyebrow">Independent Audio Software</div>
+      <h1>Tactile DSP instruments &amp; atmospheric effects.</h1>
       <p>
-        Minimalist, zero-clutter effects built around physical tape inertia, organic pitch drift, and instant inspiration.
+        BorealSound designs lightweight, zero-allocation C++/JUCE audio plugins for Windows and macOS. Built for immediate sound shaping without visual clutter or registration walls.
       </p>
+    </section>
 
-      <a href="#plugins" class="hero-cta">
-        Explore Plugins
-        <span>↓</span>
+    <div class="section-header" id="plugins">
+      <h2>Freeware Release Lineup</h2>
+      <span>Windows VST3 · macOS Universal VST3 / AU</span>
+    </div>
+
+    <section class="plugins-grid">
+      <a href="https://github.io" class="plugin-card">
+        <div class="thumb">
+          <img src="https://github.io" alt="SLOAM Tape Inertia & Variable Speed Plugin" />
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <h3>SLOAM</h3>
+            <span class="pill">Time &amp; Inertia</span>
+          </div>
+          <p>
+            Real-time variable-speed processor (0.25x to 2.00x) with physical reel-to-reel acceleration inertia, AIR low-pass filtering, and instant tape-stop freeze.
+          </p>
+          <span class="card-link">Explore &amp; Download →</span>
+        </div>
       </a>
 
-      <div class="eq-wave" aria-hidden="true">
-        <span class="eq-bar"></span>
-        <span class="eq-bar"></span>
-        <span class="eq-bar"></span>
-        <span class="eq-bar"></span>
-        <span class="eq-bar"></span>
-        <span class="eq-bar"></span>
-        <span class="eq-bar"></span>
-        <span class="eq-bar"></span>
-        <span class="eq-bar"></span>
-      </div>
-    </section>
-
-    <section id="plugins" class="section reveal">
-      <h2 class="section-title">Released Plugins</h2>
-      <p class="section-sub">Freeware tools for Windows &amp; macOS · Zero registration</p>
-
-      <div class="plugins-grid">
-
-        <!-- SLOAM Card -->
-        <article class="plugin-card">
-          <div>
-            <div class="shot-stage stage-sloam">
-              <img id="img-sloam" src="" alt="SLOAM VST3 Plugin Interface">
-            </div>
-
-            <div class="card-top">
-              <h3 class="card-title">SLOAM</h3>
-              <span class="pill-slate">VST3 · Win / Mac</span>
-            </div>
-
-            <p class="card-desc">
-              Real-time variable-speed buffer processor that stretches, pitch-shifts, and freezes melodies into deep ambient textures.
-            </p>
-
-            <div class="chips">
-              <span class="chip">Buffer Freeze</span>
-              <span class="chip">Tape Inertia</span>
-              <span class="chip">Low-Pass Tail</span>
-            </div>
+      <a href="https://github.io" class="plugin-card">
+        <div class="thumb">
+          <img src="https://github.io" alt="Velvet Stereo Tape Degradation Plugin" />
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <h3>Velvet</h3>
+            <span class="pill">Tape Wear</span>
           </div>
-
-          <a id="link-sloam" href="#" class="btn-card btn-slate">Download SLOAM →</a>
-        </article>
-
-        <!-- Velvet Card -->
-        <article class="plugin-card">
-          <div>
-            <div class="shot-stage stage-velvet">
-              <img id="img-velvet" src="" alt="Velvet VST3/AU Plugin Interface">
-            </div>
-
-            <div class="card-top">
-              <h3 class="card-title">Velvet</h3>
-              <span class="pill-rose">VST3 / AU · Win / Mac</span>
-            </div>
-
-            <p class="card-desc">
-              Stereo analog tape degradation processor with warm saturation, wow &amp; flutter drift, stochastic dropouts, and dynamic hiss.
-            </p>
-
-            <div class="chips">
-              <span class="chip">Wear Macro</span>
-              <span class="chip">Wow &amp; Flutter</span>
-              <span class="chip">Tape Dropouts</span>
-            </div>
-          </div>
-
-          <a id="link-velvet" href="#" class="btn-card btn-rose">Download Velvet →</a>
-        </article>
-
-      </div>
-    </section>
-
-    <section id="philosophy" class="section reveal">
-      <h2 class="section-title">Studio Philosophy</h2>
-      <p class="section-sub">Three simple rules behind every tool we build</p>
-
-      <div class="phil-row">
-        <div class="phil-card">
-          <h3>Zero Clutter</h3>
-          <p>Only the controls that actually shape the sound. Dial in inspiration in seconds without sub-menus.</p>
-        </div>
-
-        <div class="phil-card">
-          <h3>Organic Character</h3>
-          <p>Physical tape inertia, subtle pitch instability, and unpredictable warmth that bring static synths to life.</p>
-        </div>
-
-        <div class="phil-card">
-          <h3>Lightweight DSP</h3>
-          <p>Native C++ &amp; JUCE engine with zero-allocation audio threads—smooth performance in any project.</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="founder" class="section reveal">
-      <div class="founder-card">
-        <div>
-          <h3>Yan Sinyavsky (Yan Siniauski)</h3>
           <p>
-            Founder &amp; developer of BorealSound. Exploring the intersection of C++ audio engineering, tactile minimalism, and ambient music production.
+            Stereo magnetic tape degradation unit featuring asymmetric saturation, dual-LFO Wow &amp; Flutter drift, stochastic tape dropouts, and dynamic hiss.
           </p>
+          <span class="card-link">Explore &amp; Download →</span>
         </div>
+      </a>
 
-        <a id="founder-site" href="#" target="_blank" rel="noopener" class="founder-btn">
-          Personal Hub ↗
-        </a>
-      </div>
+      <a href="https://github.io" class="plugin-card">
+        <div class="thumb cream-bg">
+          <img src="https://github.io" alt="Larfert Granular Reverb & Ambient Freeze Plugin" />
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <h3>Larfert</h3>
+            <span class="pill">Grain Wash</span>
+          </div>
+          <p>
+            24-voice granular reverb and ambient wash processor with 4-stage stereo diffusion, bi-directional octave shimmer, 15s decay, and real-time buffer freeze.
+          </p>
+          <span class="card-link">Explore &amp; Download →</span>
+        </div>
+      </a>
     </section>
 
-  </main>
-
-  <footer>
-    <div class="container">
-      <div class="footer-links">
-        <a id="ft-gh" href="#" target="_blank" rel="noopener">GitHub</a>
-        <a id="ft-itch" href="#" target="_blank" rel="noopener">Itch.io</a>
-        <a href="mailto:yatreedev@gmail.com">yatreedev@gmail.com</a>
+    <section class="about-box">
+      <div class="about-text">
+        <h2>About the Studio</h2>
+        <p>
+          Founded by audio software developer <strong>Yan Siniauski</strong>, BorealSound focuses on expressive real-time DSP algorithms, clean vector interfaces, and accessible tools for modern production workflows.
+        </p>
       </div>
-      <p>© 2026 BorealSound · Designed &amp; Engineered by Yan Sinyavsky</p>
-    </div>
-  </footer>
+      <a href="https://github.io" class="btn-outline">Developer Profile →</a>
+    </section>
 
-  <script>
-    const ghRoot = "https://github." + "com";
-    const pagesRoot = "https://borealsound.github." + "io";
-    const founderUrl = "https://theyatree.github." + "io/";
-    const itchUrl = "https://theyatree.itch." + "io/";
-    const studioUrl = pagesRoot + "/";
-    const sloamUrl = pagesRoot + "/SLOAM/";
-    const velvetUrl = pagesRoot + "/Velvet/";
-
-    // 1. Meta & Canonical Links
-    document.getElementById("canonical-url").href = studioUrl;
-    document.getElementById("og-url").content = studioUrl;
-
-    // 2. Navigation, Images & Buttons
-    document.getElementById("nav-gh").href = ghRoot + "/BorealSound";
-    document.getElementById("link-sloam").href = sloamUrl;
-    document.getElementById("link-velvet").href = velvetUrl;
-    document.getElementById("img-sloam").src = sloamUrl + "preview.png";
-    document.getElementById("img-velvet").src = velvetUrl + "preview.png";
-    document.getElementById("founder-site").href = founderUrl;
-    document.getElementById("ft-gh").href = ghRoot + "/BorealSound";
-    document.getElementById("ft-itch").href = itchUrl;
-
-    // 3. Full Schema.org Structured Data (Organization + Founder + Software Catalog)
-    const schemaData = {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "Organization",
-          "@id": studioUrl + "#organization",
-          "name": "BorealSound",
-          "alternateName": "BorealSound",
-          "url": studioUrl,
-          "founder": {
-            "@type": "Person",
-            "name": "Yan Siniauski",
-            "alternateName": ["Yan Sinyavsky", "Синявский Ян"],
-            "url": founderUrl
-          },
-          "sameAs": [
-            ghRoot + "/BorealSound",
-            itchUrl,
-            sloamUrl,
-            velvetUrl
-          ]
-        },
-        {
-          "@type": "ItemList",
-          "name": "BorealSound Audio Plugins",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "item": {
-                "@type": "SoftwareApplication",
-                "name": "SLOAM",
-                "operatingSystem": "Windows, macOS",
-                "applicationCategory": "MultimediaApplication",
-                "url": sloamUrl,
-                "image": sloamUrl + "preview.png",
-                "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-                "author": { "@id": studioUrl + "#organization" }
-              }
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "item": {
-                "@type": "SoftwareApplication",
-                "name": "Velvet",
-                "operatingSystem": "Windows, macOS",
-                "applicationCategory": "MultimediaApplication",
-                "url": velvetUrl,
-                "image": velvetUrl + "preview.png",
-                "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-                "author": { "@id": studioUrl + "#organization" }
-              }
-            }
-          ]
-        }
-      ]
-    };
-    document.getElementById("schema-jsonld").textContent = JSON.stringify(schemaData);
-
-    // 4. Smooth Scroll Reveal
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("visible");
-        }
-      });
-    }, { threshold: 0.12 });
-
-    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
-  </script>
-
+    <footer>
+      <div>© 2026 BorealSound · Founded by <a href="https://github.io">Yan Siniauski</a></div>
+      <div>
+        <a href="https://github.com">GitHub Organization</a> &nbsp;·&nbsp;
+        <a href="https://orcid.org">ORCID</a>
+      </div>
+    </footer>
+  </div>
 </body>
 </html>
