@@ -4,15 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BorealSound — Independent Audio Software Studio by Yan Siniauski</title>
-  <meta name="description" content="BorealSound is an independent audio software studio founded by Yan Siniauski, crafting freeware cross-platform VST3 and Audio Unit effect plugins for Windows and macOS: SLOAM, Velvet, and Larfert." />
+  <meta name="description" content="BorealSound is an independent audio software studio founded by Yan Siniauski, crafting freeware cross-platform VST3 and Audio Unit effect plugins for Windows and macOS: Clyft, Larfert, Velvet, and SLOAM." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230D0E12'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23E2E8F0'/%3E%3C/svg%3E" />
 
   <script>
     (function () {
       const STUDIO_URL = "https://" + "borealsound.github.io/";
       const DEV_URL    = "https://" + "theyatree.github.io/";
-      const GH_ORG     = "https://" + "github.com/BorealSound";
-      const GH_DEV     = "https://" + "github.com/theyatree";
+      const GH_ORG     = "https://" + "github.com" + "/BorealSound";
+      const GH_DEV     = "https://" + "github.com" + "/theyatree";
       const ORCID_URL  = "https://" + "orcid.org/0009-0002-9327-5080";
 
       const schema = {
@@ -31,11 +31,20 @@
         "makesOffer": [
           {
             "@type": "SoftwareApplication",
-            "name": "SLOAM",
+            "name": "Clyft",
             "operatingSystem": "Windows, macOS",
             "applicationCategory": "MultimediaApplication",
-            "url": STUDIO_URL + "SLOAM/",
-            "screenshot": STUDIO_URL + "SLOAM/preview.png",
+            "url": STUDIO_URL + "Clyft/",
+            "screenshot": STUDIO_URL + "Clyft/preview.png",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "Larfert",
+            "operatingSystem": "Windows, macOS",
+            "applicationCategory": "MultimediaApplication",
+            "url": STUDIO_URL + "Larfert/",
+            "screenshot": STUDIO_URL + "Larfert/preview.png",
             "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
           },
           {
@@ -49,11 +58,11 @@
           },
           {
             "@type": "SoftwareApplication",
-            "name": "Larfert",
+            "name": "SLOAM",
             "operatingSystem": "Windows, macOS",
             "applicationCategory": "MultimediaApplication",
-            "url": STUDIO_URL + "Larfert/",
-            "screenshot": STUDIO_URL + "Larfert/preview.png",
+            "url": STUDIO_URL + "SLOAM/",
+            "screenshot": STUDIO_URL + "SLOAM/preview.png",
             "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
           }
         ]
@@ -81,6 +90,7 @@
       --border: #222632;
       --ink: #F3F4F6;
       --muted: #9CA3AF;
+      --cyan: #22D3EE;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -182,9 +192,15 @@
 
     .plugins-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
       gap: 24px;
       margin-bottom: 72px;
+    }
+
+    @media (max-width: 520px) {
+      .plugins-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     .plugin-card {
@@ -205,6 +221,14 @@
       background: var(--surface-hover);
     }
 
+    .plugin-card.featured {
+      border-color: rgba(34, 211, 238, 0.35);
+    }
+
+    .plugin-card.featured:hover {
+      border-color: rgba(34, 211, 238, 0.75);
+    }
+
     .thumb {
       aspect-ratio: 16 / 9;
       background: #090A0D;
@@ -213,6 +237,10 @@
       justify-content: center;
       padding: 16px;
       border-bottom: 1px solid var(--border);
+    }
+
+    .thumb.slate-bg {
+      background: #070A10;
     }
 
     .thumb.cream-bg {
@@ -255,6 +283,12 @@
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.06);
       color: var(--muted);
+    }
+
+    .pill.new {
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(34, 211, 238, 0.3);
     }
 
     .card-body p {
@@ -348,29 +382,45 @@
 
     <section class="hero">
       <div class="eyebrow">Independent Audio Software</div>
-      <h1>Tactile DSP instruments &amp; atmospheric effects.</h1>
+      <h1>Tactile DSP instruments &amp; mixing precision tools.</h1>
       <p>
         BorealSound designs lightweight, zero-allocation C++/JUCE audio plugins for Windows and macOS. Built for immediate sound shaping without visual clutter or registration walls.
       </p>
     </section>
 
     <div class="section-header" id="plugins">
-      <h2>Freeware Release Lineup</h2>
+      <h2>Freeware Release Lineup (4 Plugins)</h2>
       <span>Windows VST3 · macOS Universal VST3 / AU</span>
     </div>
 
     <section class="plugins-grid">
-      <a href="SLOAM/" class="plugin-card">
-        <div class="thumb">
-          <img src="SLOAM/preview.png" alt="SLOAM Tape Inertia & Variable Speed Plugin" />
+      <a href="Clyft/" class="plugin-card featured">
+        <div class="thumb slate-bg">
+          <img src="Clyft/preview.png" alt="Clyft 32-Band Spectral Unmasker Plugin" />
         </div>
         <div class="card-body">
           <div class="card-top">
-            <h3>SLOAM</h3>
-            <span class="pill">Time &amp; Inertia</span>
+            <h3>Clyft</h3>
+            <span class="pill new">New · Spectral Unmasker</span>
           </div>
           <p>
-            Real-time variable-speed processor (0.25x to 2.00x) with physical reel-to-reel acceleration inertia, AIR low-pass filtering, and instant tape-stop freeze.
+            Zero-latency 32-band psychoacoustic spectral unmasker that dynamically carves frequency space for vocals, kicks, and leads without pumping the mix.
+          </p>
+          <span class="card-link">Explore, Audio Demo &amp; Download →</span>
+        </div>
+      </a>
+
+      <a href="Larfert/" class="plugin-card">
+        <div class="thumb cream-bg">
+          <img src="Larfert/preview.png" alt="Larfert Granular Reverb & Ambient Freeze Plugin" />
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <h3>Larfert</h3>
+            <span class="pill">Grain Wash</span>
+          </div>
+          <p>
+            24-voice granular reverb and ambient wash processor with 4-stage stereo diffusion, bi-directional octave shimmer, 15s decay, and real-time buffer freeze.
           </p>
           <span class="card-link">Explore &amp; Download →</span>
         </div>
@@ -392,17 +442,17 @@
         </div>
       </a>
 
-      <a href="Larfert/" class="plugin-card">
-        <div class="thumb cream-bg">
-          <img src="Larfert/preview.png" alt="Larfert Granular Reverb & Ambient Freeze Plugin" />
+      <a href="SLOAM/" class="plugin-card">
+        <div class="thumb">
+          <img src="SLOAM/preview.png" alt="SLOAM Tape Inertia & Variable Speed Plugin" />
         </div>
         <div class="card-body">
           <div class="card-top">
-            <h3>Larfert</h3>
-            <span class="pill">Grain Wash</span>
+            <h3>SLOAM</h3>
+            <span class="pill">Time &amp; Inertia</span>
           </div>
           <p>
-            24-voice granular reverb and ambient wash processor with 4-stage stereo diffusion, bi-directional octave shimmer, 15s decay, and real-time buffer freeze.
+            Real-time variable-speed processor (0.25x to 2.00x) with physical reel-to-reel acceleration inertia, AIR low-pass filtering, and instant tape-stop freeze.
           </p>
           <span class="card-link">Explore &amp; Download →</span>
         </div>
